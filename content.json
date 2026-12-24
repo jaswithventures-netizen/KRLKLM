@@ -900,6 +900,210 @@
    ],
    "answer": 0,
    "solution": "$\\Delta V_s = \\frac{hc}{e}\\left(\\frac{1}{300} - \\frac{1}{400}\\right) = 1240\\left(\\frac{1}{1200}\\right) \\approx 1.03\\,\\mathrm{V}$."
+  },
+  {
+   "id": "pyq-main-23",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2021",
+   "chapter": "Current Electricity",
+   "topic": "Potentiometer & Cells",
+   "text": "Two cells of emf $2E$ and $E$ with internal resistances $2r$ and $r$ respectively are connected in series with an external resistor $R$ so that they assist each other. The current in the circuit is:",
+   "options": [
+    "$\\frac{3E}{R + 3r}$",
+    "$\\frac{E}{R + 3r}$",
+    "$\\frac{3E}{R + r}$",
+    "$\\frac{2E}{R + 2r}$"
+   ],
+   "answer": 0,
+   "solution": "Net emf $E_{\\text{net}} = 2E + E = 3E$, total resistance $= R + 2r + r = R + 3r$. Current $I = \\frac{3E}{R + 3r}$."
+  },
+  {
+   "id": "pyq-main-24",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2022",
+   "chapter": "Electrostatics",
+   "topic": "Electric Dipole",
+   "text": "An electric dipole of moment $\\vec{p}$ is placed in a uniform electric field $\\vec{E}$ at an angle of $60^\\circ$ with the field. If the dipole is rotated from $60^\\circ$ to $180^\\circ$, the work done by the external agent is:",
+   "options": [
+    "$\\frac{3}{2}pE$",
+    "$\\frac{1}{2}pE$",
+    "$pE$",
+    "$2pE$"
+   ],
+   "answer": 0,
+   "solution": "$W_{\\text{ext}} = U_f - U_i = -pE\\cos 180^\\circ - (-pE\\cos 60^\\circ) = pE + \\frac{1}{2}pE = \\frac{3}{2}pE$."
+  },
+  {
+   "id": "pyq-main-25",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2023",
+   "chapter": "Gravitation",
+   "topic": "Escape Velocity",
+   "text": "A planet has twice the mass of Earth and half the radius of Earth. If the escape velocity from Earth is $11.2\\,\\mathrm{km/s}$, the escape velocity from this planet is:",
+   "options": [
+    "$22.4\\,\\mathrm{km/s}$",
+    "$11.2\\,\\mathrm{km/s}$",
+    "$5.6\\,\\mathrm{km/s}$",
+    "$15.8\\,\\mathrm{km/s}$"
+   ],
+   "answer": 0,
+   "solution": "$v_e = \\sqrt{\\frac{2GM}{R}}$. With $M' = 2M$ and $R' = R/2$, $v_e' = \\sqrt{4}\\,v_e = 2(11.2) = 22.4\\,\\mathrm{km/s}$."
+  },
+  {
+   "id": "pyq-main-26",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2024",
+   "chapter": "Semiconductors & Logic Gates",
+   "topic": "Logic Gates",
+   "text": "The output $Y$ of a two-input logic gate is $0$ only when both inputs $A$ and $B$ are $1$, and $1$ otherwise. Which logic gate is this?",
+   "options": [
+    "NAND",
+    "NOR",
+    "XOR",
+    "AND"
+   ],
+   "answer": 0,
+   "solution": "A NAND gate outputs $Y = \\overline{A\\cdot B}$, which is $0$ only when $A = 1$ and $B = 1$."
+  },
+  {
+   "id": "pyq-main-27",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2025",
+   "chapter": "Alternating Current",
+   "topic": "Power in AC",
+   "text": "An AC voltage $V = 200\\sqrt{2}\\sin(100\\pi t)\\,\\mathrm{V}$ is applied across a series $R$-$L$ circuit with $R = 30\\,\\Omega$ and $X_L = 40\\,\\Omega$. The average power dissipated in the circuit is:",
+   "options": [
+    "$480\\,\\mathrm{W}$",
+    "$800\\,\\mathrm{W}$",
+    "$640\\,\\mathrm{W}$",
+    "$320\\,\\mathrm{W}$"
+   ],
+   "answer": 0,
+   "solution": "$V_{\\text{rms}} = 200\\,\\mathrm{V}$, $Z = \\sqrt{30^2 + 40^2} = 50\\,\\Omega$, $I_{\\text{rms}} = 4\\,\\mathrm{A}$. Power $P = I_{\\text{rms}}^2 R = 16 \\times 30 = 480\\,\\mathrm{W}$."
+  },
+  {
+   "id": "pyq-main-28",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2026",
+   "chapter": "Ray Optics & Optical Instruments",
+   "topic": "Total Internal Reflection",
+   "text": "A light ray travels from a medium of refractive index $n = \\sqrt{2}$ into air. The minimum angle of incidence for which the ray suffers total internal reflection is:",
+   "options": [
+    "$45^\\circ$",
+    "$30^\\circ$",
+    "$60^\\circ$",
+    "$37^\\circ$"
+   ],
+   "answer": 0,
+   "solution": "$\\sin\\theta_c = \\frac{1}{n} = \\frac{1}{\\sqrt{2}} \\implies \\theta_c = 45^\\circ$."
+  },
+  {
+   "id": "pyq-adv-17",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2021",
+   "chapter": "Rotational Dynamics",
+   "topic": "Moment of Inertia",
+   "text": "A uniform thin circular disc of mass $M$ and radius $R$ has a concentric circular hole of radius $R/2$ cut out from it. The moment of inertia of the remaining annular disc about an axis perpendicular to its plane and passing through its centre is:",
+   "options": [
+    "$\\frac{15}{32}MR^2$",
+    "$\\frac{1}{2}MR^2$",
+    "$\\frac{3}{8}MR^2$",
+    "$\\frac{7}{16}MR^2$"
+   ],
+   "answer": 0,
+   "solution": "Mass of removed disc $m = M\\left(\\frac{R/2}{R}\\right)^2 = \\frac{M}{4}$. $I = \\frac{1}{2}MR^2 - \\frac{1}{2}\\left(\\frac{M}{4}\\right)\\left(\\frac{R}{2}\\right)^2 = \\frac{1}{2}MR^2 - \\frac{1}{32}MR^2 = \\frac{15}{32}MR^2$."
+  },
+  {
+   "id": "pyq-adv-18",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2022",
+   "chapter": "Thermodynamics",
+   "topic": "First Law & Polytropic Process",
+   "text": "One mole of an ideal monoatomic gas undergoes a process $P V^2 = \\text{constant}$. The molar heat capacity of the gas in this process is:",
+   "options": [
+    "$\\frac{R}{2}$",
+    "$\\frac{3R}{2}$",
+    "$\\frac{5R}{2}$",
+    "$2R$"
+   ],
+   "answer": 0,
+   "solution": "For polytropic process $PV^x = \\text{const}$ with $x=2$: $C = C_V + \\frac{R}{1 - x} = \\frac{3}{2}R + \\frac{R}{1 - 2} = \\frac{R}{2}$."
+  },
+  {
+   "id": "pyq-adv-19",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2023",
+   "chapter": "Electromagnetic Induction",
+   "topic": "Induced Electric Field",
+   "text": "A uniform magnetic field $B(t) = B_0 t$ (directed into the page) exists in a cylindrical region of radius $R$. The magnitude of the induced electric field at a distance $r = 2R$ from the axis is:",
+   "options": [
+    "$\\frac{B_0 R}{4}$",
+    "$\\frac{B_0 R}{2}$",
+    "$B_0 R$",
+    "$\\frac{B_0 R}{8}$"
+   ],
+   "answer": 0,
+   "solution": "$E(2\\pi r) = \\pi R^2 \\frac{dB}{dt} \\implies E(2\\pi(2R)) = \\pi R^2 B_0 \\implies E = \\frac{B_0 R}{4}$."
+  },
+  {
+   "id": "pyq-adv-20",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2024",
+   "chapter": "Wave Optics",
+   "topic": "YDSE with Thin Film",
+   "text": "In a YDSE setup with $\\lambda = 600\\,\\mathrm{nm}$, a transparent film of thickness $t = 6\\,\\mu\\mathrm{m}$ and refractive index $\\mu = 1.5$ is placed in front of one slit. How many fringes shift across the screen?",
+   "options": [
+    "$5$",
+    "$10$",
+    "$3$",
+    "$6$"
+   ],
+   "answer": 0,
+   "solution": "Number of fringes shifted $N = \\frac{(\\mu - 1)t}{\\lambda} = \\frac{(1.5 - 1)(6\\times 10^{-6})}{600\\times 10^{-9}} = 5$."
+  },
+  {
+   "id": "pyq-adv-21",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2025",
+   "chapter": "Moving Charges & Magnetism",
+   "topic": "Cyclotron & Helical Motion",
+   "text": "A charged particle of mass $m$ and charge $q$ enters a uniform magnetic field $\\vec{B} = B\\hat{k}$ with velocity $\\vec{v} = v_0\\hat{i} + v_0\\hat{k}$. The pitch of the resulting helical path is:",
+   "options": [
+    "$\\frac{2\\pi m v_0}{qB}$",
+    "$\\frac{\\pi m v_0}{qB}$",
+    "$\\frac{2\\sqrt{2}\\pi m v_0}{qB}$",
+    "$\\frac{m v_0}{qB}$"
+   ],
+   "answer": 0,
+   "solution": "Time period $T = \\frac{2\\pi m}{qB}$ and parallel speed $v_\\parallel = v_0$, so pitch $= v_\\parallel T = \\frac{2\\pi m v_0}{qB}$."
+  },
+  {
+   "id": "pyq-adv-22",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2026",
+   "chapter": "Dual Nature of Radiation & Matter",
+   "topic": "Radiation Pressure",
+   "text": "A parallel beam of light of intensity $I$ is incident normally on a perfectly reflecting flat mirror of area $A$. The force exerted by the light beam on the mirror is:",
+   "options": [
+    "$\\frac{2IA}{c}$",
+    "$\\frac{IA}{c}$",
+    "$\\frac{IA}{2c}$",
+    "$\\frac{4IA}{c}$"
+   ],
+   "answer": 0,
+   "solution": "For complete reflection at normal incidence, momentum transferred per second is $F = \\frac{2IA}{c}$."
   }
  ]
 }
