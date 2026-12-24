@@ -1,6 +1,6 @@
 // The only file that knows which AI service is used.
 // To switch provider, add another entry to PROVIDERS with the same generate() signature.
-export const DEFAULT_MODEL = 'gemini-2.5-flash';
+export const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 
 const PROVIDERS = {
   async gemini({ key, model, system, prompt, image }) {
@@ -38,7 +38,8 @@ export function parseJSON(text) {
 
 async function ask(cfg, system, prompt, image) {
   if (!cfg.key) throw new Error('Add your AI key in Settings first.');
-  const out = await PROVIDERS[cfg.provider || 'gemini']({ ...cfg, model: cfg.model || DEFAULT_MODEL, system, prompt, image });
+  const chosenModel = (!cfg.model || cfg.model === 'gemini-2.5-flash') ? DEFAULT_MODEL : cfg.model;
+  const out = await PROVIDERS[cfg.provider || 'gemini']({ ...cfg, model: chosenModel, system, prompt, image });
   try { return parseJSON(out); } catch { throw new Error('The AI reply could not be read. Please try again.'); }
 }
 

@@ -338,7 +338,7 @@ function pyqExamView(examType) {
   const all = shown().questions.filter(q => q.bank === 'pyq' && (q.exam || 'main') === examType);
 
   const bar = h('div', { className: 'grid' },
-    select('Year (up to 2020)', uniq(all.map(q => q.year)).reverse(), f, 'year'),
+    select('Year', uniq(all.map(q => q.year)).reverse(), f, 'year'),
     select('Chapter', uniq(all.map(q => q.chapter)), f, 'chapter'),
     select('Topic', uniq(all.map(q => q.topic)), f, 'topic'),
     field('Search', f.search, v => { f.search = v; render(); }, 'input', { type: 'search', placeholder: 'Keyword…' }));
@@ -352,7 +352,7 @@ function pyqExamView(examType) {
   return [
     h('div', { className: 'page-head' },
       h('div', {},
-        h('h1', {}, isAdv ? 'JEE Advanced PYQs (up to 2020)' : 'JEE Main PYQs (up to 2020)'),
+        h('h1', {}, isAdv ? 'JEE Advanced PYQs (2020–2026)' : 'JEE Main PYQs (2020–2026)'),
         h('p', { className: 'muted', style: 'margin:0' }, `Showing ${list.length} of ${all.length} ${isAdv ? 'JEE Advanced' : 'JEE Main'} questions`)),
       teacher() && h('button', { className: 'ghost', onclick: () => openDraft(blank('pyq', examType)) }, `+ Add ${isAdv ? 'JEE Adv' : 'JEE Main'} PYQ`)),
     h('div', { className: 'card' }, bar),
