@@ -1,0 +1,79 @@
+{
+ "version": 1,
+ "updatedAt": 0,
+ "profile": {
+  "name": "Your name",
+  "subtitle": "Physics teacher",
+  "photo": ""
+ },
+ "theory": [
+  {
+   "id": "seed-1",
+   "cls": "11",
+   "chapter": "Kinematics",
+   "title": "Uniform acceleration",
+   "body": "$v = u + at$\n$s = ut + \\frac{1}{2}at^2$\n$v^2 = u^2 + 2as$"
+  },
+  {
+   "id": "seed-2",
+   "cls": "11",
+   "chapter": "Kinematics",
+   "title": "Projectile on level ground (no air resistance)",
+   "body": "Time of flight: $T = \\frac{2u\\sin\\theta}{g}$\nMaximum height: $H = \\frac{u^2\\sin^2\\theta}{2g}$\nRange: $R = \\frac{u^2\\sin 2\\theta}{g}$"
+  },
+  {
+   "id": "seed-3",
+   "cls": "11",
+   "chapter": "Laws of Motion",
+   "title": "Force and friction",
+   "body": "$\\vec F = \\frac{d\\vec p}{dt}$ ($= m\\vec a$ for constant mass)\nStatic friction: $f_s \\le \\mu_s N$\nKinetic friction: $f_k = \\mu_k N$"
+  },
+  {
+   "id": "seed-4",
+   "cls": "11",
+   "chapter": "Work, Energy and Power",
+   "title": "Core formulas",
+   "body": "$W = \\vec F \\cdot \\vec s$ (constant force)\n$K = \\frac{1}{2}mv^2$\n$P = \\vec F \\cdot \\vec v$"
+  },
+  {
+   "id": "seed-5",
+   "cls": "12",
+   "chapter": "Electrostatics",
+   "title": "Charge, field and potential",
+   "body": "$F = \\frac{1}{4\\pi\\varepsilon_0}\\frac{|q_1 q_2|}{r^2}$\nPoint charge: $E = \\frac{1}{4\\pi\\varepsilon_0}\\frac{|q|}{r^2}$\nPoint charge: $V = \\frac{1}{4\\pi\\varepsilon_0}\\frac{q}{r}$"
+  },
+  {
+   "id": "seed-6",
+   "cls": "12",
+   "chapter": "Current Electricity",
+   "title": "Circuits",
+   "body": "$I = neAv_d$\n$V = IR$, $R = \\rho\\frac{l}{A}$\n$P = VI = I^2R = \\frac{V^2}{R}$"
+  },
+  {
+   "id": "seed-7",
+   "cls": "12",
+   "chapter": "Ray Optics",
+   "title": "Mirrors and thin lenses (Cartesian signs)",
+   "body": "Mirror: $\\frac{1}{v} + \\frac{1}{u} = \\frac{1}{f}$\nLens: $\\frac{1}{v} - \\frac{1}{u} = \\frac{1}{f}$\nPower: $P = \\frac{1}{f}$ with $f$ in metres"
+  }
+ ],
+ "questions": [
+  {
+   "id": "seed-q1",
+   "bank": "generated",
+   "chapter": "Kinematics",
+   "topic": "Uniform acceleration",
+   "year": "",
+   "text": "(Sample) A body starts from rest with acceleration $2\\,\\mathrm{m/s^2}$. How far does it travel in $5\\,\\mathrm{s}$?",
+   "options": [
+    "$10\\,\\mathrm{m}$",
+    "$25\\,\\mathrm{m}$",
+    "$50\\,\\mathrm{m}$",
+    "$20\\,\\mathrm{m}$"
+   ],
+   "answer": 1,
+   "image": "",
+   "showImage": false
+  }
+ ]
+}
