@@ -1,79 +1,905 @@
 {
- "version": 1,
+ "version": 2,
  "updatedAt": 0,
  "profile": {
-  "name": "Your name",
-  "subtitle": "Physics teacher",
+  "name": "Physics Classroom",
+  "subtitle": "Complete JEE Main & Advanced Physics",
+  "email": "",
   "photo": ""
  },
  "theory": [
   {
-   "id": "seed-1",
+   "id": "th-11-1",
+   "cls": "11",
+   "chapter": "Units, Dimensions & Error Analysis",
+   "title": "Dimensional Analysis & Significant Figures",
+   "body": "Fundamental quantities: $[M], [L], [T], [I], [\\Theta], [N], [J]$.\nPrinciple of Homogeneity: Every term in a physical equation must have identical dimensions.\nCommon dimensions:\nForce $[F] = [MLT^{-2}]$, Energy/Work $[E] = [ML^2T^{-2}]$, Power $[P] = [ML^2T^{-3}]$\nUniversal Gravitational Constant $[G] = [M^{-1}L^3T^{-2}]$\nPlanck's constant $[h] = [ML^2T^{-1}]$ (same as Angular Momentum)\nCoefficient of viscosity $[\\eta] = [ML^{-1}T^{-1}]$\nPermittivity $[\\varepsilon_0] = [M^{-1}L^{-3}T^4A^2]$, Permeability $[\\mu_0] = [MLT^{-2}A^{-2}]$\nNote: $\\frac{1}{\\sqrt{\\mu_0\\varepsilon_0}} = c$ (speed of light), $\\sqrt{\\frac{\\mu_0}{\\varepsilon_0}} = Z_0$ (impedance of free space)."
+  },
+  {
+   "id": "th-11-2",
+   "cls": "11",
+   "chapter": "Units, Dimensions & Error Analysis",
+   "title": "Propagation of Errors",
+   "body": "Mean value: $\\bar{a} = \\frac{1}{n}\\sum_{i=1}^n a_i$\nAbsolute error: $\\Delta a_i = |a_i - \\bar{a}|$, Mean absolute error: $\\Delta a = \\frac{1}{n}\\sum |\\Delta a_i|$\nRelative error $= \\frac{\\Delta a}{\\bar{a}}$, Percentage error $= \\frac{\\Delta a}{\\bar{a}} \\times 100\\%$\nAddition / Subtraction ($Z = A \\pm B$): $\\Delta Z = \\Delta A + \\Delta B$\nMultiplication / Division ($Z = \\frac{A^p B^q}{C^r}$): $\\frac{\\Delta Z}{Z} = |p|\\frac{\\Delta A}{A} + |q|\\frac{\\Delta B}{B} + |r|\\frac{\\Delta C}{C}$"
+  },
+  {
+   "id": "th-11-3",
+   "cls": "11",
+   "chapter": "Vectors & Basic Mathematics",
+   "title": "Vector Algebra, Dot & Cross Products",
+   "body": "Resultant magnitude: $R = \\sqrt{A^2 + B^2 + 2AB\\cos\\theta}$, direction $\\tan\\alpha = \\frac{B\\sin\\theta}{A + B\\cos\\theta}$\nDot product: $\\vec{A}\\cdot\\vec{B} = AB\\cos\\theta = A_xB_x + A_yB_y + A_zB_z$ (scalar)\nProjection of $\\vec{A}$ on $\\vec{B}$: $\\frac{\\vec{A}\\cdot\\vec{B}}{B}$\nCross product: $|\\vec{A}\\times\\vec{B}| = AB\\sin\\theta$; $\\vec{A}\\times\\vec{B} = -\\vec{B}\\times\\vec{A}$\nArea of triangle $= \\frac{1}{2}|\\vec{A}\\times\\vec{B}|$; Area of parallelogram $= |\\vec{A}\\times\\vec{B}|$\nCoplanarity condition: $\\vec{A}\\cdot(\\vec{B}\\times\\vec{C}) = 0$"
+  },
+  {
+   "id": "th-11-4",
    "cls": "11",
    "chapter": "Kinematics",
-   "title": "Uniform acceleration",
-   "body": "$v = u + at$\n$s = ut + \\frac{1}{2}at^2$\n$v^2 = u^2 + 2as$"
+   "title": "1D Motion & Calculus Relations",
+   "body": "Instantaneous velocity: $v = \\frac{dx}{dt}$, Instantaneous acceleration: $a = \\frac{dv}{dt} = v\\frac{dv}{dx}$\nDisplacement $= \\int v\\,dt$ (area under $v-t$ graph); $\\Delta v = \\int a\\,dt$ (area under $a-t$ graph)\nConstant acceleration equations:\n$v = u + at$, $s = ut + \\frac{1}{2}at^2$, $v^2 = u^2 + 2as$\nDistance in $n^{\\text{th}}$ second: $s_n = u + \\frac{a}{2}(2n - 1)$\nAverage velocity (constant $a$): $v_{\\text{avg}} = \\frac{u+v}{2}$"
   },
   {
-   "id": "seed-2",
+   "id": "th-11-5",
    "cls": "11",
    "chapter": "Kinematics",
-   "title": "Projectile on level ground (no air resistance)",
-   "body": "Time of flight: $T = \\frac{2u\\sin\\theta}{g}$\nMaximum height: $H = \\frac{u^2\\sin^2\\theta}{2g}$\nRange: $R = \\frac{u^2\\sin 2\\theta}{g}$"
+   "title": "Projectile & Relative Motion",
+   "body": "Ground-to-ground projectile (launch speed $u$, angle $\\theta$):\nTime of flight: $T = \\frac{2u\\sin\\theta}{g}$, Max height: $H = \\frac{u^2\\sin^2\\theta}{2g}$, Range: $R = \\frac{u^2\\sin 2\\theta}{g}$\nEquation of trajectory: $y = x\\tan\\theta - \\frac{gx^2}{2u^2\\cos^2\\theta} = x\\tan\\theta\\left(1 - \\frac{x}{R}\\right)$\nProjectile on inclined plane (inclination $\\beta$, launch angle $\\alpha$ with incline):\n$T = \\frac{2u\\sin\\alpha}{g\\cos\\beta}$, $R = \\frac{u^2}{g\\cos^2\\beta}[\\sin(2\\alpha+\\beta) - \\sin\\beta]$, $R_{\\max} = \\frac{u^2}{g(1+\\sin\\beta)}$\nRelative velocity: $\\vec{v}_{AB} = \\vec{v}_A - \\vec{v}_B$\nRiver-boat shortest time: $t_{\\min} = \\frac{d}{v_{br}}$; Zero drift condition: $v_{br}\\sin\\theta = v_r$ (only if $v_{br} > v_r$)."
   },
   {
-   "id": "seed-3",
+   "id": "th-11-6",
    "cls": "11",
-   "chapter": "Laws of Motion",
-   "title": "Force and friction",
-   "body": "$\\vec F = \\frac{d\\vec p}{dt}$ ($= m\\vec a$ for constant mass)\nStatic friction: $f_s \\le \\mu_s N$\nKinetic friction: $f_k = \\mu_k N$"
+   "chapter": "Laws of Motion & Friction",
+   "title": "Newton's Laws, Pulley Constraints & Friction",
+   "body": "Newton's 2nd Law: $\\vec{F}_{\\text{net}} = \\frac{d\\vec{p}}{dt} = m\\vec{a}$ (constant mass)\nImpulse: $\\vec{J} = \\int \\vec{F}\\,dt = \\Delta\\vec{p}$\nPseudo force (in frame with acceleration $\\vec{a}_0$): $\\vec{F}_{\\text{pseudo}} = -m\\vec{a}_0$\nString constraint: $\\sum \\vec{T}\\cdot\\vec{v} = 0$ and $\\sum \\vec{T}\\cdot\\vec{a} = 0$\nStatic friction: $f_s \\le \\mu_s N$ (self-adjusting); Limiting friction: $f_{s,\\max} = \\mu_s N$\nKinetic friction: $f_k = \\mu_k N$; Angle of repose: $\\tan\\theta_r = \\mu_s$\nMinimum force to pull a block on rough horizontal surface: $F_{\\min} = \\frac{\\mu mg}{\\sqrt{1+\\mu^2}}$ at angle $\\theta = \\tan^{-1}(\\mu)$."
   },
   {
-   "id": "seed-4",
+   "id": "th-11-7",
    "cls": "11",
-   "chapter": "Work, Energy and Power",
-   "title": "Core formulas",
-   "body": "$W = \\vec F \\cdot \\vec s$ (constant force)\n$K = \\frac{1}{2}mv^2$\n$P = \\vec F \\cdot \\vec v$"
+   "chapter": "Work, Energy & Power",
+   "title": "Work-Energy Theorem & Potential Energy",
+   "body": "Work done: $W = \\int \\vec{F}\\cdot d\\vec{r}$; Spring work: $W_s = -\\frac{1}{2}k(x_f^2 - x_i^2)$\nWork-Energy Theorem: $W_{\\text{all forces}} = \\Delta K = K_f - K_i$\nConservative force: $\\vec{F} = -\\nabla U = -\\left(\\frac{\\partial U}{\\partial x}\\hat{i} + \\frac{\\partial U}{\\partial y}\\hat{j} + \\frac{\\partial U}{\\partial z}\\hat{k}\\right)$\nEquilibrium: $\\frac{dU}{dx} = 0$. Stable: $\\frac{d^2U}{dx^2} > 0$; Unstable: $\\frac{d^2U}{dx^2} < 0$; Neutral: $\\frac{d^2U}{dx^2} = 0$\nMechanical Energy Conservation ($W_{\\text{nc}} = 0$): $K_i + U_i = K_f + U_f$\nPower: $P = \\frac{dW}{dt} = \\vec{F}\\cdot\\vec{v}$"
   },
   {
-   "id": "seed-5",
+   "id": "th-11-8",
+   "cls": "11",
+   "chapter": "Circular Motion",
+   "title": "Kinematics & Dynamics of Circular Motion",
+   "body": "Angular relations: $v = \\omega r$, $a_t = \\alpha r = \\frac{dv}{dt}$, $a_c = \\frac{v^2}{r} = \\omega^2 r$\nNet acceleration: $a = \\sqrt{a_t^2 + a_c^2}$\nBanking of roads (frictionless): $\\tan\\theta = \\frac{v^2}{rg}$; With friction: $v_{\\max} = \\sqrt{rg\\frac{\\mu+\\tan\\theta}{1-\\mu\\tan\\theta}}$\nVertical circular motion (string of length $l$): Critical speed at lowest point to complete circle $v_{\\min} = \\sqrt{5gl}$; at highest point $v_{\\text{top}} = \\sqrt{gl}$; to reach horizontal $v = \\sqrt{2gl}$.\nRod/tube (rigid constraint): $v_{\\min}$ at bottom $= \\sqrt{4gl}$."
+  },
+  {
+   "id": "th-11-9",
+   "cls": "11",
+   "chapter": "Centre of Mass & Collisions",
+   "title": "Centre of Mass, Momentum Conservation & Collisions",
+   "body": "COM position: $\\vec{r}_{\\text{cm}} = \\frac{\\sum m_i \\vec{r}_i}{\\sum m_i} = \\frac{\\int \\vec{r}\\,dm}{\\int dm}$\nStandard COMs: Semicircular ring $y_{\\text{cm}} = \\frac{2R}{\\pi}$; Semicircular disc $y_{\\text{cm}} = \\frac{4R}{3\\pi}$; Hollow hemisphere $y_{\\text{cm}} = \\frac{R}{2}$; Solid hemisphere $y_{\\text{cm}} = \\frac{3R}{8}$; Solid cone $y_{\\text{cm}} = \\frac{h}{4}$ from base.\nIf $\\vec{F}_{\\text{ext}} = 0 \\implies \\vec{P}_{\\text{sys}} = \\text{constant}$ and $\\vec{v}_{\\text{cm}} = \\text{constant}$.\nCoefficient of restitution: $e = \\frac{v_2 - v_1}{u_1 - u_2}$ (along line of impact). $e=1$ (elastic), $0<e<1$ (inelastic), $e=0$ (perfectly inelastic).\n1D Collision velocities:\n$v_1 = \\frac{(m_1 - e m_2)u_1 + (1+e)m_2 u_2}{m_1 + m_2}$, $v_2 = \\frac{(m_2 - e m_1)u_2 + (1+e)m_1 u_1}{m_1 + m_2}$\nLoss of KE: $\\Delta K = \\frac{1}{2}\\frac{m_1 m_2}{m_1 + m_2}(1 - e^2)(u_1 - u_2)^2$\nVariable mass (Rocket): $F_{\\text{thrust}} = v_{\\text{rel}}\\frac{dm}{dt}$, $v = u + v_{\\text{rel}}\\ln\\left(\\frac{m_0}{m}\\right) - gt$."
+  },
+  {
+   "id": "th-11-10",
+   "cls": "11",
+   "chapter": "Rotational Dynamics",
+   "title": "Moment of Inertia, Torque & Angular Momentum",
+   "body": "Parallel Axis Theorem: $I = I_{\\text{cm}} + Md^2$; Perpendicular Axis Theorem (planar): $I_z = I_x + I_y$\nStandard Moments of Inertia:\nRing: $MR^2$ | Disc/Solid cylinder: $\\frac{1}{2}MR^2$ | Hollow sphere: $\\frac{2}{3}MR^2$ | Solid sphere: $\\frac{2}{5}MR^2$\nThin rod (center): $\\frac{1}{12}ML^2$ | Thin rod (end): $\\frac{1}{3}ML^2$ | Rectangular plate: $\\frac{1}{12}M(a^2+b^2)$\nTorque: $\\vec{\\tau} = \\vec{r}\\times\\vec{F} = \\frac{d\\vec{L}}{dt} = I\\vec{\\alpha}$ (about fixed axis or COM)\nAngular momentum: $\\vec{L} = \\vec{r}\\times\\vec{p} = I\\vec{\\omega} + \\vec{r}_{\\text{cm}}\\times M\\vec{v}_{\\text{cm}}$\nRotational KE: $K_{\\text{rot}} = \\frac{1}{2}I\\omega^2 = \\frac{L^2}{2I}$"
+  },
+  {
+   "id": "th-11-11",
+   "cls": "11",
+   "chapter": "Rotational Dynamics",
+   "title": "Rolling Motion & Toppling",
+   "body": "Pure rolling on stationary surface: $v_{\\text{cm}} = \\omega R$, $a_{\\text{cm}} = \\alpha R$\nTotal KE in rolling: $K = \\frac{1}{2}mv_{\\text{cm}}^2\\left(1 + \\frac{k^2}{R^2}\\right)$, where $I = mk^2$\nRolling down incline of angle $\\theta$: $a = \\frac{g\\sin\\theta}{1 + k^2/R^2}$, $f = \\frac{mg\\sin\\theta}{1 + R^2/k^2}$\nCondition for pure rolling without slipping: $\\mu_s \\ge \\frac{\\tan\\theta}{1 + R^2/k^2}$\nInstantaneous Axis of Rotation (IAOR): Point of contact has zero velocity; speed of any point at distance $r$ from IAOR is $\\omega r$."
+  },
+  {
+   "id": "th-11-12",
+   "cls": "11",
+   "chapter": "Gravitation",
+   "title": "Gravitational Field, Potential & Orbital Mechanics",
+   "body": "Newton's Law: $F = \\frac{Gm_1m_2}{r^2}$, $G = 6.67\\times 10^{-11}\\,\\mathrm{N\\,m^2/kg^2}$\nVariation of $g$: Height $g' = \\frac{g}{(1+h/R)^2} \\approx g(1 - \\frac{2h}{R})$; Depth $g' = g(1 - \\frac{d}{R})$; Latitude $g' = g - \\omega^2 R\\cos^2\\lambda$\nSolid sphere field: $E_{\\text{in}} = \\frac{GMr}{R^3}$, $E_{\\text{out}} = \\frac{GM}{r^2}$; Potential: $V_{\\text{in}} = -\\frac{GM}{2R^3}(3R^2 - r^2)$, $V_{\\text{out}} = -\\frac{GM}{r}$\nEscape velocity: $v_e = \\sqrt{\\frac{2GM}{R}} = \\sqrt{2gR} \\approx 11.2\\,\\mathrm{km/s}$\nOrbital velocity: $v_o = \\sqrt{\\frac{GM}{r}}$; Total energy of satellite: $E = -\\frac{GMm}{2r} = -K = \\frac{U}{2}$\nKepler's 3rd Law: $T^2 = \\frac{4\\pi^2}{GM}a^3$; Areal velocity: $\\frac{dA}{dt} = \\frac{L}{2m} = \\text{constant}$."
+  },
+  {
+   "id": "th-11-13",
+   "cls": "11",
+   "chapter": "Mechanical Properties of Solids",
+   "title": "Elasticity, Stress, Strain & Elastic Energy",
+   "body": "Young's modulus: $Y = \\frac{F/A}{\\Delta l/l}$, Bulk modulus: $B = -\\frac{\\Delta P}{\\Delta V/V}$, Shear modulus: $\\eta = \\frac{F_t/A}{\\theta}$\nPoisson's ratio: $\\sigma = -\\frac{\\Delta r/r}{\\Delta l/l}$ (theoretical $-1 < \\sigma < 0.5$, practical $0 < \\sigma < 0.5$)\nElastic potential energy density: $u = \\frac{1}{2}\\times\\text{stress}\\times\\text{strain} = \\frac{1}{2}Y(\\text{strain})^2 = \\frac{(\\text{stress})^2}{2Y}$\nThermal stress in constrained rod: $\\text{Stress} = Y\\alpha\\Delta T$\nElongation under own weight: $\\Delta l = \\frac{MgL}{2AY} = \\frac{\\rho g L^2}{2Y}$."
+  },
+  {
+   "id": "th-11-14",
+   "cls": "11",
+   "chapter": "Fluid Mechanics",
+   "title": "Hydrostatics, Buoyancy & Bernoulli's Principle",
+   "body": "Hydrostatic pressure: $P = P_0 + \\rho gh$; In accelerating container: $\\nabla P = \\rho(\\vec{g} - \\vec{a})$, free surface slope $\\tan\\theta = \\frac{a_x}{g + a_y}$\nArchimedes' Principle: $F_B = \\rho_L V_{\\text{sub}} g$\nEquation of continuity: $A_1 v_1 = A_2 v_2$\nBernoulli's Equation (ideal, steady, incompressible): $P + \\frac{1}{2}\\rho v^2 + \\rho gh = \\text{constant}$\nTorricelli's theorem (efflux speed): $v = \\sqrt{2gh}$, Range $R = 2\\sqrt{h(H-h)}$"
+  },
+  {
+   "id": "th-11-15",
+   "cls": "11",
+   "chapter": "Fluid Mechanics",
+   "title": "Viscosity & Surface Tension",
+   "body": "Newton's Law of Viscosity: $F = -\\eta A \\frac{dv}{dy}$\nStokes' Law: $F_v = 6\\pi\\eta r v$; Terminal velocity: $v_T = \\frac{2r^2(\\rho - \\sigma)g}{9\\eta}$\nPoiseuille's formula: $Q = \\frac{\\pi P r^4}{8\\eta l}$\nSurface Tension: $T = \\frac{F}{l} = \\frac{\\Delta U}{\\Delta A}$\nExcess pressure: Liquid drop $\\Delta P = \\frac{2T}{R}$; Soap bubble $\\Delta P = \\frac{4T}{R}$\nCapillary rise: $h = \\frac{2T\\cos\\theta}{\\rho g r}$ (Jurin's Law); if tube length $l < h$, meniscus radius adjusts so $R' = \\frac{rh}{l}$."
+  },
+  {
+   "id": "th-11-16",
+   "cls": "11",
+   "chapter": "Thermal Physics & Heat Transfer",
+   "title": "Thermal Expansion, Calorimetry & Heat Transfer",
+   "body": "Thermal expansion: $\\Delta L = L\\alpha\\Delta T$, $\\Delta A = A\\beta\\Delta T$ ($\\beta = 2\\alpha$), $\\Delta V = V\\gamma\\Delta T$ ($\\gamma = 3\\alpha$)\nApparent expansion of liquid: $\\gamma_{\\text{app}} = \\gamma_L - \\gamma_C$\nCalorimetry: $Q = ms\\Delta T$, Latent heat $Q = mL$\nConduction: $\\frac{dQ}{dt} = -kA\\frac{dT}{dx}$; Thermal resistance $R_{\\text{th}} = \\frac{l}{kA}$\nNewton's Law of Cooling: $-\\frac{dT}{dt} = K(T - T_0)$\nStefan-Boltzmann Law: $P = e\\sigma A T^4$; Wien's Displacement Law: $\\lambda_m T = b = 2.898\\times 10^{-3}\\,\\mathrm{m\\cdot K}$."
+  },
+  {
+   "id": "th-11-17",
+   "cls": "11",
+   "chapter": "Kinetic Theory of Gases",
+   "title": "Ideal Gas, Speeds & Degrees of Freedom",
+   "body": "Ideal gas law: $PV = nRT = Nk_BT$\nPressure of ideal gas: $P = \\frac{1}{3}\\rho v_{\\text{rms}}^2$\nSpeeds: $v_{\\text{rms}} = \\sqrt{\\frac{3RT}{M}}$, $v_{\\text{avg}} = \\sqrt{\\frac{8RT}{\\pi M}}$, $v_{\\text{mp}} = \\sqrt{\\frac{2RT}{M}}$ ($v_{\\text{rms}} > v_{\\text{avg}} > v_{\\text{mp}}$)\nEquipartition of Energy: Internal energy $U = \\frac{f}{2}nRT$\nMolar heat capacities: $C_V = \\frac{f}{2}R$, $C_P = \\left(\\frac{f}{2}+1\\right)R$, $\\gamma = \\frac{C_P}{C_V} = 1 + \\frac{2}{f}$\nMonoatomic $f=3$ ($\\gamma=5/3$), Diatomic (rigid) $f=5$ ($\\gamma=7/5$), Polyatomic $f=6$ ($\\gamma=4/3$)\nMean free path: $\\lambda = \\frac{1}{\\sqrt{2}\\pi d^2 n}$"
+  },
+  {
+   "id": "th-11-18",
+   "cls": "11",
+   "chapter": "Thermodynamics",
+   "title": "Laws of Thermodynamics & Processes",
+   "body": "First Law: $\\Delta Q = \\Delta U + \\Delta W$, where $\\Delta W = \\int P\\,dV$ and $\\Delta U = nC_V\\Delta T$\nIsothermal ($T=$ const): $W = nRT\\ln\\left(\\frac{V_2}{V_1}\\right)$, $\\Delta U = 0$, $Q = W$\nAdiabatic ($Q=0$): $PV^\\gamma = \\text{const}$, $TV^{\\gamma-1} = \\text{const}$, $W = \\frac{P_1V_1 - P_2V_2}{\\gamma - 1} = \\frac{nR(T_1 - T_2)}{\\gamma - 1}$\nPolytropic ($PV^x = \\text{const}$): $C = C_V + \\frac{R}{1-x}$\nCarnot Engine efficiency: $\\eta = 1 - \\frac{T_C}{T_H}$; Refrigerator COP: $\\beta = \\frac{T_C}{T_H - T_C}$."
+  },
+  {
+   "id": "th-11-19",
+   "cls": "11",
+   "chapter": "Oscillations (SHM)",
+   "title": "Simple Harmonic Motion & Pendulums",
+   "body": "Equation: $\\frac{d^2x}{dt^2} + \\omega^2 x = 0$; $x = A\\sin(\\omega t + \\phi)$\nVelocity: $v = \\omega\\sqrt{A^2 - x^2}$; Acceleration: $a = -\\omega^2 x$\nEnergy: $K = \\frac{1}{2}m\\omega^2(A^2 - x^2)$, $U = \\frac{1}{2}m\\omega^2 x^2$, $E = \\frac{1}{2}m\\omega^2 A^2$\nSpring-mass: $T = 2\\pi\\sqrt{\\frac{m}{k}}$; Reduced mass (two bodies): $\\mu = \\frac{m_1 m_2}{m_1 + m_2}$\nSprings in series: $\\frac{1}{k_{\\text{eq}}} = \\sum \\frac{1}{k_i}$; Parallel: $k_{\\text{eq}} = \\sum k_i$\nSimple pendulum: $T = 2\\pi\\sqrt{\\frac{l}{g_{\\text{eff}}}}$; Physical pendulum: $T = 2\\pi\\sqrt{\\frac{I}{mgl_{\\text{cm}}}}$.\nDamped SHM: $x = A_0 e^{-bt/2m}\\cos(\\omega' t + \\phi)$."
+  },
+  {
+   "id": "th-11-20",
+   "cls": "11",
+   "chapter": "Waves & Sound",
+   "title": "String Waves, Sound, Organ Pipes & Doppler Effect",
+   "body": "Wave equation: $\\frac{\\partial^2 y}{\\partial t^2} = v^2 \\frac{\\partial^2 y}{\\partial x^2}$; Travelling wave: $y = A\\sin(\\omega t - kx + \\phi)$, $v = \\frac{\\omega}{k} = f\\lambda$\nSpeed on string: $v = \\sqrt{\\frac{T}{\\mu}}$; Sound in gas: $v = \\sqrt{\\frac{\\gamma RT}{M}}$\nIntensity: $I = 2\\pi^2 f^2 A^2 \\rho v$; Loudness: $\\beta = 10\\log_{10}\\left(\\frac{I}{I_0}\\right)\\,\\mathrm{dB}$ ($I_0 = 10^{-12}\\,\\mathrm{W/m^2}$)\nStanding waves: String fixed at both ends $f_n = \\frac{nv}{2l}$; Closed organ pipe $f_n = \\frac{(2n-1)v}{4l}$ (odd harmonics); Open organ pipe $f_n = \\frac{nv}{2l}$\nBeat frequency: $f_{\\text{beat}} = |f_1 - f_2|$\nDoppler Effect: $f' = f\\left(\\frac{v \\pm v_o}{v \\mp v_s}\\right)$ (upper sign = towards, lower sign = away)."
+  },
+  {
+   "id": "th-12-1",
    "cls": "12",
    "chapter": "Electrostatics",
-   "title": "Charge, field and potential",
-   "body": "$F = \\frac{1}{4\\pi\\varepsilon_0}\\frac{|q_1 q_2|}{r^2}$\nPoint charge: $E = \\frac{1}{4\\pi\\varepsilon_0}\\frac{|q|}{r^2}$\nPoint charge: $V = \\frac{1}{4\\pi\\varepsilon_0}\\frac{q}{r}$"
+   "title": "Coulomb's Law, Electric Field & Gauss's Law",
+   "body": "Coulomb's Law: $F = \\frac{1}{4\\pi\\varepsilon_0}\\frac{|q_1 q_2|}{r^2}$, $k = \\frac{1}{4\\pi\\varepsilon_0} = 9\\times 10^9\\,\\mathrm{N\\,m^2/C^2}$\nGauss's Law: $\\oint \\vec{E}\\cdot d\\vec{A} = \\frac{q_{\\text{in}}}{\\varepsilon_0}$\nInfinite line charge: $E = \\frac{\\lambda}{2\\pi\\varepsilon_0 r}$; Infinite sheet: $E = \\frac{\\sigma}{2\\varepsilon_0}$; Conducting surface: $E = \\frac{\\sigma}{\\varepsilon_0}$\nUniformly charged sphere (total $Q$, radius $R$): $E_{\\text{in}} = \\frac{kQr}{R^3}$, $E_{\\text{out}} = \\frac{kQ}{r^2}$\nRing on axis: $E = \\frac{kQx}{(R^2 + x^2)^{3/2}}$ (max at $x = \\pm\\frac{R}{\\sqrt{2}}$)"
   },
   {
-   "id": "seed-6",
+   "id": "th-12-2",
+   "cls": "12",
+   "chapter": "Electrostatics",
+   "title": "Electric Potential, Dipole & Conductors",
+   "body": "Potential: $V = -\\int_{\\infty}^r \\vec{E}\\cdot d\\vec{r}$; $\\vec{E} = -\\nabla V$\nUniformly charged solid sphere: $V_{\\text{in}} = \\frac{kQ}{2R^3}(3R^2 - r^2)$, $V_{\\text{center}} = 1.5\\,V_{\\text{surface}}$\nElectric Dipole ($\\vec{p} = q\\vec{d}$): $V = \\frac{kp\\cos\\theta}{r^2}$; $E = \\frac{kp}{r^3}\\sqrt{1 + 3\\cos^2\\theta}$\nAxial field: $E_a = \\frac{2kp}{r^3}$; Equatorial field: $E_e = \\frac{kp}{r^3}$ (opposite to $\\vec{p}$)\nTorque on dipole: $\\vec{\\tau} = \\vec{p}\\times\\vec{E}$; Potential energy: $U = -\\vec{p}\\cdot\\vec{E}$\nElectrostatic energy density: $u_E = \\frac{1}{2}\\varepsilon_0 E^2$; Self-energy of spherical shell $= \\frac{kQ^2}{2R}$, solid sphere $= \\frac{3kQ^2}{5R}$."
+  },
+  {
+   "id": "th-12-3",
+   "cls": "12",
+   "chapter": "Capacitors & Dielectrics",
+   "title": "Capacitance, Energy & Dielectrics",
+   "body": "Parallel plate capacitor: $C = \\frac{\\varepsilon_0 A}{d}$; Spherical: $C = 4\\pi\\varepsilon_0\\frac{ab}{b-a}$; Cylindrical: $C = \\frac{2\\pi\\varepsilon_0 L}{\\ln(b/a)}$\nEnergy stored: $U = \\frac{1}{2}CV^2 = \\frac{Q^2}{2C} = \\frac{1}{2}QV$; Force between plates: $F = \\frac{Q^2}{2\\varepsilon_0 A}$\nSeries: $\\frac{1}{C_{\\text{eq}}} = \\sum \\frac{1}{C_i}$; Parallel: $C_{\\text{eq}} = \\sum C_i$\nWith dielectric slab of thickness $t$ ($t \\le d$, constant $K$): $C = \\frac{\\varepsilon_0 A}{d - t + t/K}$\nInduced bound charge: $q_b = q\\left(1 - \\frac{1}{K}\\right)$\nRC Charging: $q(t) = CV(1 - e^{-t/RC})$; Discharging: $q(t) = q_0 e^{-t/RC}$, $\\tau = RC$."
+  },
+  {
+   "id": "th-12-4",
    "cls": "12",
    "chapter": "Current Electricity",
-   "title": "Circuits",
-   "body": "$I = neAv_d$\n$V = IR$, $R = \\rho\\frac{l}{A}$\n$P = VI = I^2R = \\frac{V^2}{R}$"
+   "title": "Drift Velocity, Kirchhoff's Laws & Instruments",
+   "body": "Drift velocity: $v_d = \\frac{eE\\tau}{m}$; Current: $I = neAv_d$; Current density: $\\vec{J} = \\sigma\\vec{E} = \\frac{\\vec{E}}{\\rho}$\nResistance: $R = \\rho\\frac{l}{A}$, $\\rho = \\frac{m}{ne^2\\tau}$; Temperature dependence: $R = R_0(1 + \\alpha\\Delta T)$\nKirchhoff's Laws: KCL $\\sum I = 0$ (charge conservation); KVL $\\sum \\Delta V = 0$ (energy conservation)\nCells in series: $E_{\\text{eq}} = \\sum E_i$, $r_{\\text{eq}} = \\sum r_i$; Parallel: $E_{\\text{eq}} = \\frac{\\sum E_i/r_i}{\\sum 1/r_i}$, $\\frac{1}{r_{\\text{eq}}} = \\sum \\frac{1}{r_i}$\nMax power transfer: $R_{\\text{ext}} = r$, $P_{\\max} = \\frac{E^2}{4r}$\nWheatstone Bridge balance: $\\frac{P}{Q} = \\frac{R}{S}$; Potentiometer internal resistance: $r = R\\left(\\frac{l_1}{l_2} - 1\\right)$\nAmmeter shunt: $S = \\frac{I_g G}{I - I_g}$; Voltmeter series resistance: $R = \\frac{V}{I_g} - G$."
   },
   {
-   "id": "seed-7",
+   "id": "th-12-5",
    "cls": "12",
-   "chapter": "Ray Optics",
-   "title": "Mirrors and thin lenses (Cartesian signs)",
-   "body": "Mirror: $\\frac{1}{v} + \\frac{1}{u} = \\frac{1}{f}$\nLens: $\\frac{1}{v} - \\frac{1}{u} = \\frac{1}{f}$\nPower: $P = \\frac{1}{f}$ with $f$ in metres"
+   "chapter": "Moving Charges & Magnetism",
+   "title": "Biot-Savart Law, Ampere's Law & Lorentz Force",
+   "body": "Biot-Savart Law: $d\\vec{B} = \\frac{\\mu_0}{4\\pi}\\frac{I\\,d\\vec{l}\\times\\vec{r}}{r^3}$ ($\\frac{\\mu_0}{4\\pi} = 10^{-7}\\,\\mathrm{T\\cdot m/A}$)\nFinite wire: $B = \\frac{\\mu_0 I}{4\\pi d}(\\sin\\theta_1 + \\sin\\theta_2)$; Infinite wire: $B = \\frac{\\mu_0 I}{2\\pi d}$\nCircular arc (angle $\\alpha$): $B = \\frac{\\mu_0 I \\alpha}{4\\pi R}$; Axis of loop: $B = \\frac{\\mu_0 I R^2}{2(R^2 + x^2)^{3/2}}$\nSolenoid: $B = \\mu_0 n I$ (inside), $\\frac{1}{2}\\mu_0 n I$ (at ends); Toroid: $B = \\mu_0 n I$\nAmpere's Circuital Law: $\\oint \\vec{B}\\cdot d\\vec{l} = \\mu_0 I_{\\text{enc}}$\nLorentz Force: $\\vec{F} = q(\\vec{E} + \\vec{v}\\times\\vec{B})$; Force on wire: $\\vec{F} = I(\\vec{l}\\times\\vec{B})$\nCyclotron motion: $R = \\frac{mv}{qB}$, $T = \\frac{2\\pi m}{qB}$, Pitch (helix) $= v_\\parallel T$\nForce per unit length between parallel wires: $\\frac{F}{l} = \\frac{\\mu_0 I_1 I_2}{2\\pi d}$; Torque on loop: $\\vec{\\tau} = \\vec{M}\\times\\vec{B}$ ($M = NIA$)."
+  },
+  {
+   "id": "th-12-6",
+   "cls": "12",
+   "chapter": "Magnetism & Matter",
+   "title": "Magnetic Dipole, Earth's Magnetism & Magnetic Materials",
+   "body": "Bar magnet: $B_{\\text{axial}} = \\frac{\\mu_0}{4\\pi}\\frac{2M}{r^3}$, $B_{\\text{eq}} = \\frac{\\mu_0}{4\\pi}\\frac{M}{r^3}$; Potential energy $U = -\\vec{M}\\cdot\\vec{B}$\nVibration magnetometer: $T = 2\\pi\\sqrt{\\frac{I}{MB_H}}$\nEarth's magnetism: $B_H = B\\cos\\delta$, $B_V = B\\sin\\delta$, $\\tan\\delta = \\frac{B_V}{B_H}$\nMagnetization: $M = \\chi H$, $B = \\mu_0(H + M) = \\mu_0\\mu_r H$, $\\mu_r = 1 + \\chi$\nDiamagnetic: $\\chi < 0$ (small, $T$-independent); Paramagnetic: $\\chi > 0$ (small, $\\chi \\propto 1/T$ Curie's Law); Ferromagnetic: $\\chi \\gg 1$ (Curie-Weiss $\\chi = \\frac{C}{T - T_c}$)."
+  },
+  {
+   "id": "th-12-7",
+   "cls": "12",
+   "chapter": "Electromagnetic Induction",
+   "title": "Faraday's Law, Motional EMF & Inductance",
+   "body": "Magnetic flux: $\\Phi = \\int \\vec{B}\\cdot d\\vec{A}$; Faraday's Law: $\\mathcal{E} = -N\\frac{d\\Phi}{dt}$\nInduced charge: $q = \\frac{\\Delta\\Phi}{R}$ (independent of time taken)\nMotional EMF: $\\mathcal{E} = \\int (\\vec{v}\\times\\vec{B})\\cdot d\\vec{l}$; Rotating rod: $\\mathcal{E} = \\frac{1}{2}B\\omega l^2$\nInduced Electric Field: $\\oint \\vec{E}\\cdot d\\vec{l} = -\\frac{d\\Phi}{dt}$ (non-conservative)\nSelf-inductance: $\\Phi = LI$, $\\mathcal{E} = -L\\frac{dI}{dt}$, $L_{\\text{solenoid}} = \\mu_0 n^2 A l$, Energy $U = \\frac{1}{2}LI^2$, $u_B = \\frac{B^2}{2\\mu_0}$\nMutual inductance: $M = k\\sqrt{L_1 L_2}$; LR Growth: $I(t) = \\frac{\\mathcal{E}}{R}(1 - e^{-Rt/L})$, Decay: $I(t) = I_0 e^{-Rt/L}$."
+  },
+  {
+   "id": "th-12-8",
+   "cls": "12",
+   "chapter": "Alternating Current",
+   "title": "AC Circuits, LCR Resonance & Power",
+   "body": "RMS values: $I_{\\text{rms}} = \\frac{I_0}{\\sqrt{2}}$, $I_{\\text{avg (half cycle)}} = \\frac{2I_0}{\\pi}$\nReactances: $X_L = \\omega L$, $X_C = \\frac{1}{\\omega C}$\nSeries LCR Impedance: $Z = \\sqrt{R^2 + (X_L - X_C)^2}$, Phase $\\tan\\phi = \\frac{X_L - X_C}{R}$\nResonance: $\\omega_0 = \\frac{1}{\\sqrt{LC}}$, $Z_{\\min} = R$; Quality factor: $Q = \\frac{1}{R}\\sqrt{\\frac{L}{C}} = \\frac{\\omega_0}{\\Delta\\omega}$\nAverage Power: $P = V_{\\text{rms}}I_{\\text{rms}}\\cos\\phi$, Power factor $= \\cos\\phi = \\frac{R}{Z}$\nLC Oscillations: $\\omega = \\frac{1}{\\sqrt{LC}}$; Ideal Transformer: $\\frac{V_s}{V_p} = \\frac{N_s}{N_p} = \\frac{I_p}{I_s}$."
+  },
+  {
+   "id": "th-12-9",
+   "cls": "12",
+   "chapter": "Electromagnetic Waves",
+   "title": "Maxwell's Equations & EM Wave Properties",
+   "body": "Displacement current: $I_d = \\varepsilon_0 \\frac{d\\Phi_E}{dt}$\nSpeed of EM wave: $c = \\frac{1}{\\sqrt{\\mu_0\\varepsilon_0}} = \\frac{E_0}{B_0}$; In medium: $v = \\frac{1}{\\sqrt{\\mu\\varepsilon}} = \\frac{c}{\\sqrt{\\mu_r\\varepsilon_r}}$\nDirection of propagation: $\\hat{k} = \\hat{E}\\times\\hat{B}$\nEnergy density: $u_{\\text{avg}} = \\frac{1}{2}\\varepsilon_0 E_0^2 = \\frac{B_0^2}{2\\mu_0}$; Intensity: $I = u_{\\text{avg}} c = \\frac{1}{2}c\\varepsilon_0 E_0^2$\nRadiation pressure: $P_{\\text{rad}} = \\frac{I}{c}$ (complete absorption), $\\frac{2I}{c}$ (complete reflection)."
+  },
+  {
+   "id": "th-12-10",
+   "cls": "12",
+   "chapter": "Ray Optics & Optical Instruments",
+   "title": "Mirrors, Refraction, Prisms & Lenses",
+   "body": "Mirror formula: $\\frac{1}{v} + \\frac{1}{u} = \\frac{1}{f}$, $m = -\\frac{v}{u} = \\frac{f}{f-u}$\nSnell's Law: $n_1\\sin i = n_2\\sin r$; Critical angle: $\\sin\\theta_c = \\frac{n_2}{n_1}$ ($n_1 > n_2$)\nApparent depth: $d_{\\text{app}} = \\frac{d_{\\text{real}}}{n_{\\text{rel}}}$; Lateral shift: $t\\frac{\\sin(i-r)}{\\cos r}$; Normal shift: $t\\left(1 - \\frac{1}{n}\\right)$\nRefraction at spherical surface: $\\frac{n_2}{v} - \\frac{n_1}{u} = \\frac{n_2 - n_1}{R}$\nLens Maker's Formula: $\\frac{1}{f} = \\left(\\frac{n_L}{n_M} - 1\\right)\\left(\\frac{1}{R_1} - \\frac{1}{R_2}\\right)$; Thin lens: $\\frac{1}{v} - \\frac{1}{u} = \\frac{1}{f}$, $m = \\frac{v}{u}$\nEquivalent focal length (separation $d$): $\\frac{1}{F} = \\frac{1}{f_1} + \\frac{1}{f_2} - \\frac{d}{f_1 f_2}$\nPrism: $A = r_1 + r_2$, $\\delta = i + e - A$; Min deviation: $n = \\frac{\\sin\\left(\\frac{A+\\delta_m}{2}\\right)}{\\sin(A/2)}$; Thin prism: $\\delta = (n-1)A$."
+  },
+  {
+   "id": "th-12-11",
+   "cls": "12",
+   "chapter": "Wave Optics",
+   "title": "Interference (YDSE), Diffraction & Polarization",
+   "body": "Resultant intensity: $I = I_1 + I_2 + 2\\sqrt{I_1 I_2}\\cos\\phi$; For $I_1=I_2=I_0$: $I = 4I_0\\cos^2(\\phi/2)$\nYDSE: Path difference $\\Delta x = d\\sin\\theta \\approx \\frac{yd}{D}$; Fringe width: $\\beta = \\frac{\\lambda D}{d}$\nMaxima: $\\Delta x = n\\lambda$; Minima: $\\Delta x = (2n-1)\\frac{\\lambda}{2}$\nSlab insertion ($t, \\mu$): Fringe shift $\\Delta y = \\frac{(\\mu - 1)tD}{d}$\nSingle-slit Diffraction (width $a$): Minima at $a\\sin\\theta = n\\lambda$; Central max angular width $= \\frac{2\\lambda}{a}$\nResolving limit of microscope $= \\frac{\\lambda}{2\\mu\\sin\\theta}$; Telescope $= \\frac{1.22\\lambda}{D}$\nMalus's Law: $I = I_0\\cos^2\\theta$; Brewster's Law: $\\tan\\theta_B = \\mu$."
+  },
+  {
+   "id": "th-12-12",
+   "cls": "12",
+   "chapter": "Dual Nature of Radiation & Matter",
+   "title": "Photoelectric Effect & de Broglie Wavelength",
+   "body": "Photon energy: $E = h\\nu = \\frac{hc}{\\lambda} \\approx \\frac{12400}{\\lambda(\\text{\\AA})}\\,\\mathrm{eV}$, Momentum $p = \\frac{h}{\\lambda}$\nEinstein's Photoelectric Equation: $K_{\\max} = h\\nu - \\phi_0 = eV_s$ ($\\phi_0 = h\\nu_0$)\nde Broglie wavelength: $\\lambda = \\frac{h}{p} = \\frac{h}{\\sqrt{2mK}}$; For electron accelerated by $V$ volts: $\\lambda \\approx \\frac{12.27}{\\sqrt{V}}\\,\\text{\\AA}$\nRadiation force on surface: $F = \\frac{IA}{c}$ (absorbed), $\\frac{2IA}{c}$ (reflected)."
+  },
+  {
+   "id": "th-12-13",
+   "cls": "12",
+   "chapter": "Atoms & Nuclei",
+   "title": "Bohr Model, X-Rays & Radioactivity",
+   "body": "Bohr's Quantization: $mvr = \\frac{nh}{2\\pi}$; Radius: $r_n = 0.529\\frac{n^2}{Z}\\,\\text{\\AA}$; Speed: $v_n = 2.18\\times 10^6\\frac{Z}{n}\\,\\mathrm{m/s}$\nEnergy: $E_n = -13.6\\frac{Z^2}{n^2}\\,\\mathrm{eV}$; Spectral lines: $\\frac{1}{\\lambda} = R Z^2\\left(\\frac{1}{n_1^2} - \\frac{1}{n_2^2}\\right)$\nX-rays: $\\lambda_{\\min} = \\frac{hc}{eV}$; Moseley's Law: $\\sqrt{\\nu} = a(Z - b)$\nNuclear radius: $R = R_0 A^{1/3}$ ($R_0 \\approx 1.2\\,\\mathrm{fm}$); Binding energy: $BE = \\Delta m\\,c^2$\nRadioactivity: $N = N_0 e^{-\\lambda t}$, Activity $A = \\lambda N = A_0 e^{-\\lambda t}$, Half-life $t_{1/2} = \\frac{\\ln 2}{\\lambda} = \\frac{0.693}{\\lambda}$, Mean life $\\tau = \\frac{1}{\\lambda}$."
+  },
+  {
+   "id": "th-12-14",
+   "cls": "12",
+   "chapter": "Semiconductors & Logic Gates",
+   "title": "PN Junction, Zener Diode & Logic Gates",
+   "body": "Mass action law: $n_e n_h = n_i^2$; Conductivity: $\\sigma = e(n_e\\mu_e + n_h\\mu_h)$\nZener diode (voltage regulator): Reverse breakdown at $V_Z$; $I_L = \\frac{V_Z}{R_L}$, $I_S = \\frac{V_{\\text{in}} - V_Z}{R_S}$, $I_Z = I_S - I_L$\nLogic Gates:\nAND: $Y = A\\cdot B$ | OR: $Y = A + B$ | NOT: $Y = \\bar{A}$\nNAND: $Y = \\overline{A\\cdot B}$ | NOR: $Y = \\overline{A + B}$ (Universal gates)\nXOR: $Y = A\\bar{B} + \\bar{A}B$; De Morgan's Laws: $\\overline{A+B} = \\bar{A}\\cdot\\bar{B}$, $\\overline{A\\cdot B} = \\bar{A} + \\bar{B}$."
+  },
+  {
+   "id": "th-12-15",
+   "cls": "12",
+   "chapter": "Experimental Physics",
+   "title": "Vernier Calipers, Screw Gauge & Lab Instruments",
+   "body": "Vernier Calipers: Least Count $LC = 1\\,\\mathrm{MSD} - 1\\,\\mathrm{VSD}$; Reading $= \\mathrm{MSR} + (\\mathrm{VSR}\\times LC) - \\text{Zero Error}$\nScrew Gauge: $LC = \\frac{\\text{Pitch}}{\\text{No. of circular scale divisions}}$; Reading $= \\mathrm{PSR} + (\\mathrm{CSR}\\times LC) - \\text{Zero Error}$\nMeter Bridge: Unknown resistance $X = R\\frac{100 - l}{l}$; End correction shifts $l$ by $\\alpha, \\beta$.\nSearle's apparatus (Young's modulus): $Y = \\frac{MgL}{\\pi r^2 \\Delta l}$\nResonance column: $\\lambda = 2(l_2 - l_1)$, End correction $e = \\frac{l_2 - 3l_1}{2}$."
   }
  ],
  "questions": [
   {
-   "id": "seed-q1",
-   "bank": "generated",
-   "chapter": "Kinematics",
-   "topic": "Uniform acceleration",
-   "year": "",
-   "text": "(Sample) A body starts from rest with acceleration $2\\,\\mathrm{m/s^2}$. How far does it travel in $5\\,\\mathrm{s}$?",
+   "id": "pyq-main-1",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2020",
+   "chapter": "Units, Dimensions & Error Analysis",
+   "topic": "Dimensional Analysis",
+   "text": "If speed $V$, area $A$ and force $F$ are chosen as fundamental units, then the dimension of Young's modulus will be:",
    "options": [
-    "$10\\,\\mathrm{m}$",
-    "$25\\,\\mathrm{m}$",
-    "$50\\,\\mathrm{m}$",
-    "$20\\,\\mathrm{m}$"
+    "$FA^2V^{-1}$",
+    "$FA^{-1}V^0$",
+    "$FA^{-2}V^{-1}$",
+    "$FA^2V^{-2}$"
    ],
    "answer": 1,
-   "image": "",
-   "showImage": false
+   "solution": "Young's modulus $Y$ has dimensions of stress $= \\text{Force}/\\text{Area} = FA^{-1}V^0$."
+  },
+  {
+   "id": "pyq-main-2",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2019",
+   "chapter": "Kinematics",
+   "topic": "Projectile Motion",
+   "text": "A shell is fired from a fixed artillery gun with an initial speed $u$ such that it hits the target on the ground at a distance $R$ from it. If $t_1$ and $t_2$ are the values of the time taken by it to hit the target in two possible ways, the product $t_1 t_2$ is:",
+   "options": [
+    "$\\frac{R}{g}$",
+    "$\\frac{R}{2g}$",
+    "$\\frac{2R}{g}$",
+    "$\\frac{R}{4g}$"
+   ],
+   "answer": 2,
+   "solution": "For complementary angles $\\theta$ and $90^\\circ-\\theta$, $t_1 = \\frac{2u\\sin\\theta}{g}$ and $t_2 = \\frac{2u\\cos\\theta}{g}$. Thus $t_1 t_2 = \\frac{2}{g}\\left(\\frac{u^2\\sin 2\\theta}{g}\\right) = \\frac{2R}{g}$."
+  },
+  {
+   "id": "pyq-main-3",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2018",
+   "chapter": "Laws of Motion & Friction",
+   "topic": "Friction on Incline",
+   "text": "A block of mass $m_1 = 5\\,\\mathrm{kg}$ hangs vertically and is connected by an inextensible string over a frictionless pulley to a block of mass $m_2 = 10\\,\\mathrm{kg}$ resting on a rough horizontal table ($\\mu = 0.15$). What minimum mass $m$ must be placed on top of $m_2$ to prevent motion? ($g=10\\,\\mathrm{m/s^2}$)",
+   "options": [
+    "$23.3\\,\\mathrm{kg}$",
+    "$18.3\\,\\mathrm{kg}$",
+    "$27.3\\,\\mathrm{kg}$",
+    "$43.3\\,\\mathrm{kg}$"
+   ],
+   "answer": 0,
+   "solution": "To stop motion, $\\mu(m_2 + m)g \\ge m_1 g \\implies 0.15(10 + m) \\ge 5 \\implies 10 + m \\ge 33.33 \\implies m \\ge 23.3\\,\\mathrm{kg}$."
+  },
+  {
+   "id": "pyq-main-4",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2020",
+   "chapter": "Work, Energy & Power",
+   "topic": "Work-Energy Theorem",
+   "text": "A particle moves in one dimension from rest under the influence of a force that varies with the distance travelled by the particle as $F = 2 + 3x$ (in SI units). What is the kinetic energy of the particle after it has travelled $3\\,\\mathrm{m}$?",
+   "options": [
+    "$19.5\\,\\mathrm{J}$",
+    "$16.5\\,\\mathrm{J}$",
+    "$22.5\\,\\mathrm{J}$",
+    "$13.5\\,\\mathrm{J}$"
+   ],
+   "answer": 0,
+   "solution": "$\\Delta K = W = \\int_0^3 (2 + 3x)\\,dx = \\left[2x + \\frac{3}{2}x^2\\right]_0^3 = 6 + 13.5 = 19.5\\,\\mathrm{J}$."
+  },
+  {
+   "id": "pyq-main-5",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2019",
+   "chapter": "Centre of Mass & Collisions",
+   "topic": "Elastic Collision",
+   "text": "A particle of mass $m$ moving with speed $v$ collides elastically head-on with a stationary particle of mass $2m$. What fraction of the initial kinetic energy is transferred to the stationary particle?",
+   "options": [
+    "$\\frac{8}{9}$",
+    "$\\frac{1}{9}$",
+    "$\\frac{4}{9}$",
+    "$\\frac{2}{3}$"
+   ],
+   "answer": 0,
+   "solution": "Speed of $2m$ after collision: $v_2 = \\frac{2m v}{m + 2m} = \\frac{2}{3}v$. Fraction of KE transferred $= \\frac{\\frac{1}{2}(2m)(2v/3)^2}{\\frac{1}{2}mv^2} = \\frac{8}{9}$."
+  },
+  {
+   "id": "pyq-main-6",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2020",
+   "chapter": "Rotational Dynamics",
+   "topic": "Rolling Motion",
+   "text": "A solid sphere and a solid cylinder of identical radii approach an incline with the same linear velocity $v$. Both roll without slipping all the way up. The ratio of the maximum heights they reach ($h_{\\text{sphere}} : h_{\\text{cylinder}}$) is:",
+   "options": [
+    "$14 : 15$",
+    "$15 : 14$",
+    "$5 : 7$",
+    "$7 : 5$"
+   ],
+   "answer": 0,
+   "solution": "By energy conservation, $\\frac{1}{2}mv^2\\left(1 + \\frac{k^2}{R^2}\\right) = mgh$. For sphere $k^2/R^2 = 2/5 \\implies 7/5$. For cylinder $k^2/R^2 = 1/2 \\implies 3/2$. Ratio $= \\frac{7/5}{3/2} = \\frac{14}{15}$."
+  },
+  {
+   "id": "pyq-main-7",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2017",
+   "chapter": "Gravitation",
+   "topic": "Variation of g",
+   "text": "The variation of acceleration due to gravity $g$ with distance $d$ from centre of the Earth is best represented by ($R =$ Earth's radius):",
+   "options": [
+    "Linearly increasing for $d < R$, then proportional to $1/d^2$ for $d > R$",
+    "Constant for $d < R$, then proportional to $1/d^2$",
+    "Proportional to $d^2$ for $d < R$, then $1/d$",
+    "Linearly decreasing for all $d$"
+   ],
+   "answer": 0,
+   "solution": "Inside a uniform sphere $g = \\frac{GM}{R^3}d \\propto d$; outside $g = \\frac{GM}{d^2} \\propto \\frac{1}{d^2}$."
+  },
+  {
+   "id": "pyq-main-8",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2016",
+   "chapter": "Fluid Mechanics",
+   "topic": "Capillary Rise",
+   "text": "If two soap bubbles of different radii are connected by a tube, then:",
+   "options": [
+    "Air flows from the smaller bubble to the larger bubble",
+    "Air flows from the larger bubble to the smaller bubble",
+    "No air flows between them",
+    "Both bubbles attain equal size"
+   ],
+   "answer": 0,
+   "solution": "Excess pressure $\\Delta P = \\frac{4T}{R}$ is higher in the smaller bubble, so air flows from smaller to larger bubble."
+  },
+  {
+   "id": "pyq-main-9",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2020",
+   "chapter": "Thermodynamics",
+   "topic": "Carnot Engine",
+   "text": "A Carnot engine operates between two reservoirs of temperatures $900\\,\\mathrm{K}$ and $300\\,\\mathrm{K}$. The engine performs $1200\\,\\mathrm{J}$ of work per cycle. The heat energy (in $\\mathrm{J}$) delivered by the engine to the low temperature reservoir in a cycle is:",
+   "options": [
+    "$600$",
+    "$1200$",
+    "$1800$",
+    "$2400$"
+   ],
+   "answer": 0,
+   "solution": "$\\eta = 1 - \\frac{300}{900} = \\frac{2}{3} = \\frac{W}{Q_H} \\implies Q_H = \\frac{3}{2}(1200) = 1800\\,\\mathrm{J}$. Thus $Q_C = Q_H - W = 1800 - 1200 = 600\\,\\mathrm{J}$."
+  },
+  {
+   "id": "pyq-main-10",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2019",
+   "chapter": "Oscillations (SHM)",
+   "topic": "Spring-Block SHM",
+   "text": "A particle executes simple harmonic motion with an amplitude of $5\\,\\mathrm{cm}$. When the particle is at $4\\,\\mathrm{cm}$ from the mean position, the magnitude of its velocity in SI units is equal to that of its acceleration. Then, its periodic time in seconds is:",
+   "options": [
+    "$\\frac{8\\pi}{3}$",
+    "$\\frac{4\\pi}{3}$",
+    "$\\frac{3\\pi}{8}$",
+    "$\\frac{7\\pi}{3}$"
+   ],
+   "answer": 0,
+   "solution": "$|v| = |a| \\implies \\omega\\sqrt{A^2 - x^2} = \\omega^2 x \\implies \\omega = \\frac{\\sqrt{5^2 - 4^2}}{4} = \\frac{3}{4}\\,\\mathrm{rad/s}$. Thus $T = \\frac{2\\pi}{\\omega} = \\frac{8\\pi}{3}\\,\\mathrm{s}$."
+  },
+  {
+   "id": "pyq-main-11",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2015",
+   "chapter": "Waves & Sound",
+   "topic": "Organ Pipes",
+   "text": "A train is moving on a straight track with speed $20\\,\\mathrm{m/s}$. It is blowing its whistle at the frequency of $1000\\,\\mathrm{Hz}$. The percentage change in the frequency heard by a person standing near the track as the train passes him is (speed of sound $= 320\\,\\mathrm{m/s}$):",
+   "options": [
+    "$12.5\\%$",
+    "$6.25\\%$",
+    "$18\\%$",
+    "$24\\%$"
+   ],
+   "answer": 0,
+   "solution": "$f_{\\text{app}} = f\\frac{320}{300}$, $f_{\\text{rec}} = f\\frac{320}{340}$. $\\frac{\\Delta f}{f_{\\text{app}}} \\approx \\frac{2 v_s}{v} = \\frac{40}{320} = 12.5\\%$."
+  },
+  {
+   "id": "pyq-main-12",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2020",
+   "chapter": "Electrostatics",
+   "topic": "Gauss's Law",
+   "text": "A point charge $q$ is placed at the centre $O$ of a cube of side $L$. What is the electric flux passing through any one face of the cube?",
+   "options": [
+    "$\\frac{q}{6\\varepsilon_0}$",
+    "$\\frac{q}{4\\varepsilon_0}$",
+    "$\\frac{q}{12\\varepsilon_0}$",
+    "Zero"
+   ],
+   "answer": 0,
+   "solution": "By symmetry, the total flux $\\frac{q}{\\varepsilon_0}$ is shared equally among all $6$ faces, so flux through one face is $\\frac{q}{6\\varepsilon_0}$."
+  },
+  {
+   "id": "pyq-main-13",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2019",
+   "chapter": "Capacitors & Dielectrics",
+   "topic": "Energy in Capacitor",
+   "text": "A parallel plate capacitor of capacitance $90\\,\\mathrm{pF}$ is connected to a battery of emf $20\\,\\mathrm{V}$. If a dielectric material of dielectric constant $K = \\frac{5}{3}$ is inserted between the plates, the magnitude of the induced charge will be:",
+   "options": [
+    "$1.2\\,\\mathrm{nC}$",
+    "$0.3\\,\\mathrm{nC}$",
+    "$2.4\\,\\mathrm{nC}$",
+    "$0.9\\,\\mathrm{nC}$"
+   ],
+   "answer": 0,
+   "solution": "With battery connected, new charge $Q' = K C V = \\frac{5}{3}(90\\times 10^{-12})(20) = 3\\,\\mathrm{nC}$. Induced charge $q_i = Q'\\left(1 - \\frac{1}{K}\\right) = 3\\left(1 - \\frac{3}{5}\\right) = 1.2\\,\\mathrm{nC}$."
+  },
+  {
+   "id": "pyq-main-14",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2018",
+   "chapter": "Current Electricity",
+   "topic": "Meter Bridge & Resistance",
+   "text": "A uniform wire of length $l$ and radius $r$ has a resistance of $100\\,\\Omega$. It is recast into a wire of radius $\\frac{r}{2}$. The resistance of the new wire will be:",
+   "options": [
+    "$1600\\,\\Omega$",
+    "$400\\,\\Omega$",
+    "$200\\,\\Omega$",
+    "$100\\,\\Omega$"
+   ],
+   "answer": 0,
+   "solution": "Volume is constant, so $R \\propto \\frac{1}{r^4}$. When $r \\to r/2$, $R' = 16 R = 1600\\,\\Omega$."
+  },
+  {
+   "id": "pyq-main-15",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2020",
+   "chapter": "Moving Charges & Magnetism",
+   "topic": "Biot-Savart Law",
+   "text": "A proton and an $\\alpha$-particle (with their masses in the ratio of $1:4$ and charges in the ratio of $1:2$) are accelerated from rest through a potential difference $V$. If a uniform magnetic field $B$ is set up perpendicular to their velocities, the ratio of the radii $r_p : r_\\alpha$ of the circular paths described by them will be:",
+   "options": [
+    "$1 : \\sqrt{2}$",
+    "$\\sqrt{2} : 1$",
+    "$1 : 2$",
+    "$2 : 1$"
+   ],
+   "answer": 0,
+   "solution": "$r = \\frac{\\sqrt{2mqV}}{qB} \\propto \\sqrt{\\frac{m}{q}}$. So $\\frac{r_p}{r_\\alpha} = \\sqrt{\\frac{m_p}{m_\\alpha}\\cdot\\frac{q_\\alpha}{q_p}} = \\sqrt{\\frac{1}{4}\\cdot\\frac{2}{1}} = \\frac{1}{\\sqrt{2}}$."
+  },
+  {
+   "id": "pyq-main-16",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2019",
+   "chapter": "Electromagnetic Induction",
+   "topic": "LR Circuit",
+   "text": "A $10\\,\\mathrm{m}$ long horizontal wire extends from North East to South West. It is falling with a speed of $5.0\\,\\mathrm{m/s}$, at right angles to the horizontal component of the earth's magnetic field, of $0.3\\times 10^{-4}\\,\\mathrm{Wb/m^2}$. The value of the induced emf in wire is:",
+   "options": [
+    "$1.5\\times 10^{-3}\\,\\mathrm{V}$",
+    "$1.1\\times 10^{-3}\\,\\mathrm{V}$",
+    "$2.5\\times 10^{-3}\\,\\mathrm{V}$",
+    "$0.3\\times 10^{-3}\\,\\mathrm{V}$"
+   ],
+   "answer": 0,
+   "solution": "$\\mathcal{E} = B_H l v = 0.3\\times 10^{-4} \\times 10 \\times 5 = 1.5\\times 10^{-3}\\,\\mathrm{V}$."
+  },
+  {
+   "id": "pyq-main-17",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2017",
+   "chapter": "Alternating Current",
+   "topic": "LCR Resonance",
+   "text": "In an LCR circuit as $C$ is changed from $C$ to $2C$, the resonant frequency changes from $f$ to:",
+   "options": [
+    "$\\frac{f}{\\sqrt{2}}$",
+    "$\\sqrt{2}f$",
+    "$\\frac{f}{2}$",
+    "$2f$"
+   ],
+   "answer": 0,
+   "solution": "$f = \\frac{1}{2\\pi\\sqrt{LC}} \\propto \\frac{1}{\\sqrt{C}}$. Doubling $C$ reduces $f$ by $\\sqrt{2}$."
+  },
+  {
+   "id": "pyq-main-18",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2020",
+   "chapter": "Ray Optics & Optical Instruments",
+   "topic": "Lens Maker's Formula",
+   "text": "A thin lens made of glass (refractive index $= 1.5$) of focal length $f = 16\\,\\mathrm{cm}$ is immersed in a liquid of refractive index $1.42$. If its focal length in liquid is $f_l$, then the ratio $f_l / f$ is closest to the integer:",
+   "options": [
+    "$9$",
+    "$5$",
+    "$1$",
+    "$17$"
+   ],
+   "answer": 0,
+   "solution": "$\\frac{f_l}{f} = \\frac{n_g - 1}{n_g/n_l - 1} = \\frac{0.5}{1.5/1.42 - 1} = \\frac{0.5\\times 1.42}{0.08} \\approx 8.875 \\approx 9$."
+  },
+  {
+   "id": "pyq-main-19",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2018",
+   "chapter": "Wave Optics",
+   "topic": "YDSE",
+   "text": "In a Young's double slit experiment, slits are separated by $0.5\\,\\mathrm{mm}$, and the screen is placed $150\\,\\mathrm{cm}$ away. A beam of light consisting of two wavelengths, $650\\,\\mathrm{nm}$ and $520\\,\\mathrm{nm}$, is used to obtain interference fringes on the screen. The least distance from the common central maximum to the point where the bright fringes due to both the wavelengths coincide is:",
+   "options": [
+    "$7.8\\,\\mathrm{mm}$",
+    "$9.75\\,\\mathrm{mm}$",
+    "$15.6\\,\\mathrm{mm}$",
+    "$1.56\\,\\mathrm{mm}$"
+   ],
+   "answer": 0,
+   "solution": "$n_1 \\lambda_1 = n_2 \\lambda_2 \\implies \\frac{n_1}{n_2} = \\frac{520}{650} = \\frac{4}{5}$. Least distance $y = 4\\frac{\\lambda_1 D}{d} = 4\\frac{650\\times 10^{-9}\\times 1.5}{0.5\\times 10^{-3}} = 7.8\\,\\mathrm{mm}$."
+  },
+  {
+   "id": "pyq-main-20",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2019",
+   "chapter": "Dual Nature of Radiation & Matter",
+   "topic": "Photoelectric Effect",
+   "text": "The de Broglie wavelength of an electron is the same as that of a photon. If velocity of electron is $25\\%$ of the velocity of light, then the ratio of K.E. of electron and K.E. of photon will be:",
+   "options": [
+    "$\\frac{1}{8}$",
+    "$\\frac{1}{4}$",
+    "$\\frac{8}{1}$",
+    "$\\frac{4}{1}$"
+   ],
+   "answer": 0,
+   "solution": "Same $\\lambda \\implies$ same momentum $p$. $K_e = \\frac{1}{2}pv = \\frac{1}{2}p(c/4) = \\frac{pc}{8}$, while $E_{\\text{photon}} = pc$. Ratio $= \\frac{1}{8}$."
+  },
+  {
+   "id": "pyq-main-21",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2020",
+   "chapter": "Atoms & Nuclei",
+   "topic": "Radioactivity",
+   "text": "The activity of a radioactive sample falls from $700\\,\\mathrm{s^{-1}}$ to $500\\,\\mathrm{s^{-1}}$ in $30\\,\\mathrm{minutes}$. Its half life is close to:",
+   "options": [
+    "$62\\,\\mathrm{min}$",
+    "$66\\,\\mathrm{min}$",
+    "$72\\,\\mathrm{min}$",
+    "$52\\,\\mathrm{min}$"
+   ],
+   "answer": 0,
+   "solution": "$t_{1/2} = \\frac{t\\ln 2}{\\ln(A_0/A)} = \\frac{30\\times 0.693}{\\ln(7/5)} \\approx \\frac{20.79}{0.336} \\approx 61.8\\,\\mathrm{min}$."
+  },
+  {
+   "id": "pyq-main-22",
+   "bank": "pyq",
+   "exam": "main",
+   "year": "2019",
+   "chapter": "Semiconductors & Logic Gates",
+   "topic": "Zener Diode",
+   "text": "A Zener diode of breakdown voltage $10\\,\\mathrm{V}$ is used in a voltage regulator circuit with unregulated input $15\\,\\mathrm{V}$, series resistor $500\\,\\Omega$ and load resistor $2\\,\\mathrm{k\\Omega}$. The current through the Zener diode is:",
+   "options": [
+    "$5\\,\\mathrm{mA}$",
+    "$10\\,\\mathrm{mA}$",
+    "$15\\,\\mathrm{mA}$",
+    "$2\\,\\mathrm{mA}$"
+   ],
+   "answer": 0,
+   "solution": "$I_S = \\frac{15 - 10}{500} = 10\\,\\mathrm{mA}$. $I_L = \\frac{10}{2000} = 5\\,\\mathrm{mA}$. $I_Z = I_S - I_L = 5\\,\\mathrm{mA}$."
+  },
+  {
+   "id": "pyq-adv-1",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2016",
+   "chapter": "Units, Dimensions & Error Analysis",
+   "topic": "Screw Gauge",
+   "text": "A Vernier caliper $C_1$ has $1\\,\\mathrm{cm}$ divided into $10$ equal divisions on the main scale, and $10$ Vernier scale divisions correspond to $9$ main scale divisions. When measuring a rod, the main scale reading is $2.8\\,\\mathrm{cm}$ and the $7^{\\text{th}}$ Vernier division coincides with a main scale division. What is the reading?",
+   "options": [
+    "$2.87\\,\\mathrm{cm}$",
+    "$2.83\\,\\mathrm{cm}$",
+    "$2.93\\,\\mathrm{cm}$",
+    "$2.77\\,\\mathrm{cm}$"
+   ],
+   "answer": 0,
+   "solution": "For $C_1$, $LC = 0.1 - 0.09 = 0.01\\,\\mathrm{cm}$. Reading $= 2.8 + 7\\times 0.01 = 2.87\\,\\mathrm{cm}$."
+  },
+  {
+   "id": "pyq-adv-2",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2014",
+   "chapter": "Kinematics",
+   "topic": "Projectile on Incline",
+   "text": "Airplanes $A$ and $B$ are flying with constant velocity in the same vertical plane at angles $30^\\circ$ and $60^\\circ$ with respect to the horizontal respectively. The speed of $A$ is $100\\sqrt{3}\\,\\mathrm{m/s}$. At time $t = 0\\,\\mathrm{s}$, an observer in $A$ finds $B$ at a distance of $500\\,\\mathrm{m}$. This observer sees $B$ moving with a constant velocity perpendicular to the line of motion of $A$. If at $t = t_0$, $A$ just escapes being hit by $B$, $t_0$ in seconds is:",
+   "options": [
+    "$5\\,\\mathrm{s}$",
+    "$10\\,\\mathrm{s}$",
+    "$2.5\\,\\mathrm{s}$",
+    "$5\\sqrt{3}\\,\\mathrm{s}$"
+   ],
+   "answer": 0,
+   "solution": "Since $\\vec{v}_{BA} \\perp \\vec{v}_A$, component of $\\vec{v}_B$ along $\\vec{v}_A$ equals $v_A$: $v_B\\cos 30^\\circ = v_A \\implies v_B = 200\\,\\mathrm{m/s}$. Then $v_{BA} = v_B\\sin 30^\\circ = 100\\,\\mathrm{m/s}$. Time $t_0 = \\frac{500}{100} = 5\\,\\mathrm{s}$."
+  },
+  {
+   "id": "pyq-adv-3",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2019",
+   "chapter": "Work, Energy & Power",
+   "topic": "Potential Energy & SHM",
+   "text": "A particle of mass $m$ moves in a circular orbit in a central potential field $U(r) = \\frac{1}{2}kr^2$. If Bohr's quantization conditions are applied, radii of possible orbitals and energy levels vary with quantum number $n$ as:",
+   "options": [
+    "$r_n \\propto \\sqrt{n},\\; E_n \\propto n$",
+    "$r_n \\propto n,\\; E_n \\propto n^2$",
+    "$r_n \\propto n^2,\\; E_n \\propto 1/n^2$",
+    "$r_n \\propto \\sqrt{n},\\; E_n \\propto \\sqrt{n}$"
+   ],
+   "answer": 0,
+   "solution": "$\\frac{mv^2}{r} = kr \\implies mv = \\sqrt{mk}\\,r$. By Bohr's condition $mvr = \\frac{nh}{2\\pi} \\implies r^2 \\propto n \\implies r_n \\propto \\sqrt{n}$. Total energy $E = \\frac{1}{2}mv^2 + \\frac{1}{2}kr^2 = kr^2 \\propto n$."
+  },
+  {
+   "id": "pyq-adv-4",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2016",
+   "chapter": "Rotational Dynamics",
+   "topic": "Angular Momentum Conservation",
+   "text": "A uniform wooden stick of mass $1.6\\,\\mathrm{kg}$ and length $l$ rests in an inclined manner on a smooth, vertical wall of height $h (< l)$ such that a small portion of the stick extends beyond the wall. The reaction force of the wall on the stick is perpendicular to the stick. The stick makes an angle of $30^\\circ$ with the wall and the bottom of the stick is on a rough floor. The reaction of the wall on the stick is equal in magnitude to the reaction of the floor on the stick. The ratio $h/l$ is ($g = 10\\,\\mathrm{m/s^2}$):",
+   "options": [
+    "$\\frac{3\\sqrt{3}}{16}$",
+    "$\\frac{\\sqrt{3}}{16}$",
+    "$\\frac{3}{16}$",
+    "$\\frac{\\sqrt{3}}{8}$"
+   ],
+   "answer": 0,
+   "solution": "Let wall reaction be $N_1$ (normal to stick, at $30^\\circ$ to horizontal) and floor normal $N_2$ with $N_1 = N_2$. Vertical equilibrium: $N_2 + N_1\\sin 30^\\circ = mg \\implies \\frac{3}{2}N_1 = mg$. Torque about bottom end: $N_1 \\frac{h}{\\cos 30^\\circ} = mg \\frac{l}{2}\\sin 30^\\circ \\implies \\frac{2}{3}mg \\frac{2h}{\\sqrt{3}} = \\frac{mgl}{4} \\implies \\frac{h}{l} = \\frac{3\\sqrt{3}}{16}$."
+  },
+  {
+   "id": "pyq-adv-5",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2018",
+   "chapter": "Gravitation",
+   "topic": "Orbital Mechanics",
+   "text": "A planet of mass $M$, has two natural satellites with masses $m_1$ and $m_2$. The radii of their circular orbits are $R_1$ and $R_2$ respectively. Ignore the gravitational force between the satellites. Define $v_1, L_1, K_1$ and $T_1$ to be, respectively, the orbital speed, angular momentum, kinetic energy and time period of revolution of satellite $1$; and $v_2, L_2, K_2$ and $T_2$ to be the corresponding quantities of satellite $2$. Given $m_1/m_2 = 2$ and $R_1/R_2 = 1/4$, which ratio is correct?",
+   "options": [
+    "$\\frac{T_1}{T_2} = \\frac{1}{8}$",
+    "$\\frac{v_1}{v_2} = \\frac{1}{2}$",
+    "$\\frac{L_1}{L_2} = 2$",
+    "$\\frac{K_1}{K_2} = 4$"
+   ],
+   "answer": 0,
+   "solution": "By Kepler's 3rd law, $\\frac{T_1}{T_2} = \\left(\\frac{R_1}{R_2}\\right)^{3/2} = \\left(\\frac{1}{4}\\right)^{3/2} = \\frac{1}{8}$."
+  },
+  {
+   "id": "pyq-adv-6",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2015",
+   "chapter": "Fluid Mechanics",
+   "topic": "Surface Tension",
+   "text": "A spherical soap bubble of radius $1\\,\\mathrm{cm}$ is formed inside another spherical soap bubble of radius $3\\,\\mathrm{cm}$. If a single soap bubble of radius $R$ has the same excess pressure inside it as the excess pressure inside the smaller bubble over the outside atmosphere, then $R$ is:",
+   "options": [
+    "$0.75\\,\\mathrm{cm}$",
+    "$1.5\\,\\mathrm{cm}$",
+    "$2.0\\,\\mathrm{cm}$",
+    "$0.5\\,\\mathrm{cm}$"
+   ],
+   "answer": 0,
+   "solution": "$\\Delta P_{\\text{total}} = \\frac{4T}{r_1} + \\frac{4T}{r_2} = \\frac{4T}{R} \\implies \\frac{1}{R} = \\frac{1}{1} + \\frac{1}{3} = \\frac{4}{3} \\implies R = 0.75\\,\\mathrm{cm}$."
+  },
+  {
+   "id": "pyq-adv-7",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2020",
+   "chapter": "Thermodynamics",
+   "topic": "Adiabatic & Isothermal",
+   "text": "One mole of a monoatomic ideal gas undergoes a cyclic process $J \\to K \\to L \\to M \\to J$ where $JK$ is isobaric expansion ($V_0$ to $2V_0$ at $2P_0$), $KL$ is isochoric cooling ($2P_0$ to $P_0$ at $2V_0$), $LM$ is isobaric compression ($2V_0$ to $V_0$ at $P_0$), and $MJ$ is isochoric heating ($P_0$ to $2P_0$ at $V_0$). The efficiency of this cycle is:",
+   "options": [
+    "$\\frac{2}{13}$",
+    "$\\frac{1}{6}$",
+    "$\\frac{2}{11}$",
+    "$\\frac{1}{5}$"
+   ],
+   "answer": 0,
+   "solution": "Work $W = (2P_0 - P_0)(2V_0 - V_0) = P_0V_0$. Heat absorbed in $MJ$ and $JK$: $Q_{\\text{in}} = \\frac{3}{2}V_0(2P_0 - P_0) + \\frac{5}{2}(2P_0)(2V_0 - V_0) = \\frac{3}{2}P_0V_0 + 5P_0V_0 = \\frac{13}{2}P_0V_0$. Efficiency $\\eta = \\frac{W}{Q_{\\text{in}}} = \\frac{2}{13}$."
+  },
+  {
+   "id": "pyq-adv-8",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2017",
+   "chapter": "Waves & Sound",
+   "topic": "Doppler Effect",
+   "text": "A stationary source emits sound of frequency $f_0 = 492\\,\\mathrm{Hz}$. The sound is reflected by a large car approaching the source with a speed of $2\\,\\mathrm{m/s}$. The reflected signal is received by the source and superposed with the original. What will be the beat frequency of the resulting signal in $\\mathrm{Hz}$? (Speed of sound $= 330\\,\\mathrm{m/s}$)",
+   "options": [
+    "$6\\,\\mathrm{Hz}$",
+    "$3\\,\\mathrm{Hz}$",
+    "$12\\,\\mathrm{Hz}$",
+    "$4\\,\\mathrm{Hz}$"
+   ],
+   "answer": 0,
+   "solution": "$f' = f_0\\left(\\frac{v + v_c}{v - v_c}\\right)$. Beat frequency $\\Delta f = f' - f_0 = f_0\\frac{2v_c}{v - v_c} = 492\\times\\frac{4}{328} = 6\\,\\mathrm{Hz}$."
+  },
+  {
+   "id": "pyq-adv-9",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2018",
+   "chapter": "Electrostatics",
+   "topic": "Electric Field & Potential",
+   "text": "An infinitely long thin non-conducting wire is parallel to the $z$-axis and carries a uniform line charge density $\\lambda$. It pierces a thin non-conducting spherical shell of radius $R$ in such a way that the arc $PQ$ subtends an angle $120^\\circ$ at the centre $O$ of the spherical shell. What is the electric flux leaving the spherical shell?",
+   "options": [
+    "$\\frac{\\sqrt{3}\\lambda R}{\\varepsilon_0}$",
+    "$\\frac{\\lambda R}{\\varepsilon_0}$",
+    "$\\frac{2\\lambda R}{\\varepsilon_0}$",
+    "$\\frac{\\lambda R}{2\\varepsilon_0}$"
+   ],
+   "answer": 0,
+   "solution": "Length of wire inside sphere $= 2R\\sin(120^\\circ/2) = 2R\\sin 60^\\circ = \\sqrt{3}R$. Charge enclosed $q_{\\text{in}} = \\sqrt{3}\\lambda R$. Flux $= \\frac{\\sqrt{3}\\lambda R}{\\varepsilon_0}$."
+  },
+  {
+   "id": "pyq-adv-10",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2019",
+   "chapter": "Capacitors & Dielectrics",
+   "topic": "Dielectric & Capacitance",
+   "text": "A parallel plate capacitor of capacitance $C$ has spacing $d$ between two plates having area $A$. The region between the plates is filled with $N$ dielectric layers, parallel to its plates, each with thickness $\\delta = \\frac{d}{N}$. The dielectric constant of the $m^{\\text{th}}$ layer is $K_m = K\\left(1 + \\frac{m}{N}\\right)$. For a very large $N$ ($> 10^3$), the capacitance $C$ is $\\alpha\\left(\\frac{K\\varepsilon_0 A}{d\\ln 2}\\right)$. The value of $\\alpha$ will be:",
+   "options": [
+    "$1$",
+    "$2$",
+    "$0.5$",
+    "$1.5$"
+   ],
+   "answer": 0,
+   "solution": "$\\frac{1}{C} = \\int_0^d \\frac{dx}{\\varepsilon_0 A K(1 + x/d)} = \\frac{d}{K\\varepsilon_0 A}\\ln 2 \\implies C = \\frac{K\\varepsilon_0 A}{d\\ln 2}$, so $\\alpha = 1$."
+  },
+  {
+   "id": "pyq-adv-11",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2015",
+   "chapter": "Current Electricity",
+   "topic": "RC Circuit",
+   "text": "In an aluminum ($Al$) bar of square cross section, a square hole is drilled and is filled with iron ($Fe$). The electrical resistivities of $Al$ and $Fe$ are $2.7\\times 10^{-8}\\,\\Omega\\mathrm{m}$ and $1.0\\times 10^{-7}\\,\\Omega\\mathrm{m}$ respectively. If the outer square has side $7\\,\\mathrm{mm}$, inner square has side $2\\,\\mathrm{mm}$ and length is $50\\,\\mathrm{mm}$, the resistance between the two end faces is close to:",
+   "options": [
+    "$29\\,\\mu\\Omega$",
+    "$1875\\,\\mu\\Omega$",
+    "$50\\,\\mu\\Omega$",
+    "$10\\,\\mu\\Omega$"
+   ],
+   "answer": 0,
+   "solution": "The two parts are in parallel: $R_{Al} = \\frac{2.7\\times 10^{-8}\\times 0.05}{(49-4)\\times 10^{-6}} = 30\\,\\mu\\Omega$, $R_{Fe} = \\frac{10^{-7}\\times 0.05}{4\\times 10^{-6}} = 1250\\,\\mu\\Omega$. Parallel combination $\\approx 29.3\\,\\mu\\Omega$."
+  },
+  {
+   "id": "pyq-adv-12",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2020",
+   "chapter": "Moving Charges & Magnetism",
+   "topic": "Magnetic Force",
+   "text": "A particle of mass $m$ and charge $q$ is moving in a region where uniform, constant electric and magnetic fields $\\vec{E}$ and $\\vec{B}$ are present. $\\vec{E}$ and $\\vec{B}$ are parallel to each other. At time $t = 0$, the velocity $\\vec{v}_0$ of the particle is perpendicular to $\\vec{E}$. Assume that its speed is always much less than the speed of light. At time $t$, the speed of the particle is:",
+   "options": [
+    "$\\sqrt{v_0^2 + \\left(\\frac{qEt}{m}\\right)^2}$",
+    "$v_0 + \\frac{qEt}{m}$",
+    "$\\sqrt{v_0^2 + \\left(\\frac{qBt}{m}\\right)^2}$",
+    "$v_0\\cos\\left(\\frac{qBt}{m}\\right)$"
+   ],
+   "answer": 0,
+   "solution": "$\\vec{B}$ does no work and keeps the perpendicular speed $v_\\perp = v_0$ constant, while $\\vec{E}$ accelerates the particle along $\\vec{E}$ so $v_\\parallel = \\frac{qE}{m}t$. Total speed $v = \\sqrt{v_0^2 + \\left(\\frac{qEt}{m}\\right)^2}$."
+  },
+  {
+   "id": "pyq-adv-13",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2016",
+   "chapter": "Electromagnetic Induction",
+   "topic": "Motional EMF",
+   "text": "A rigid wire loop of square shape having side of length $L$ and resistance $R$ is moving along the $x$-axis with a constant velocity $v_0$ in the plane of the paper. At $t = 0$, the right edge of the loop enters a region of length $3L$ where there is a uniform magnetic field $B_0$ into the plane of the paper. For $v_0 = 2\\,\\mathrm{m/s}$, $L = 1\\,\\mathrm{m}$, $B_0 = 1\\,\\mathrm{T}$, $R = 2\\,\\Omega$, the induced current while entering is:",
+   "options": [
+    "$1\\,\\mathrm{A}$",
+    "$2\\,\\mathrm{A}$",
+    "$0.5\\,\\mathrm{A}$",
+    "$4\\,\\mathrm{A}$"
+   ],
+   "answer": 0,
+   "solution": "While entering, $\\mathcal{E} = B_0 L v_0 = 1\\times 1\\times 2 = 2\\,\\mathrm{V}$, so $I = \\frac{\\mathcal{E}}{R} = \\frac{2}{2} = 1\\,\\mathrm{A}$."
+  },
+  {
+   "id": "pyq-adv-14",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2019",
+   "chapter": "Ray Optics & Optical Instruments",
+   "topic": "Prism & Dispersion",
+   "text": "A monochromatic light is incident from air on a refracting surface of a prism of angle $75^\\circ$ and refractive index $n_0 = \\sqrt{3}$. The other refracting surface of the prism is coated by a thin film of material of refractive index $n$ as shown. The light suffers total internal reflection at the coated prism surface for an incidence angle of $\\theta \\le 60^\\circ$. The value of $n^2$ is:",
+   "options": [
+    "$1.5$",
+    "$1.0$",
+    "$2.0$",
+    "$2.5$"
+   ],
+   "answer": 0,
+   "solution": "At $\\theta = 60^\\circ$, $\\sin 60^\\circ = \\sqrt{3}\\sin r_1 \\implies r_1 = 30^\\circ$. Thus $r_2 = A - r_1 = 75^\\circ - 30^\\circ = 45^\\circ$ is the critical angle at the second face: $\\sqrt{3}\\sin 45^\\circ = n \\implies n^2 = \\frac{3}{2} = 1.5$."
+  },
+  {
+   "id": "pyq-adv-15",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2017",
+   "chapter": "Wave Optics",
+   "topic": "YDSE",
+   "text": "In a Young's double slit experiment, light of wavelength $500\\,\\mathrm{nm}$ is used. The distance between the slits is $1\\,\\mathrm{mm}$ and the screen is $1\\,\\mathrm{m}$ away. A thin glass plate of thickness $0.5\\,\\mathrm{mm}$ and refractive index $1.5$ is placed in front of one of the slits. The shift of the central maximum is:",
+   "options": [
+    "$25\\,\\mathrm{cm}$",
+    "$5\\,\\mathrm{cm}$",
+    "$12.5\\,\\mathrm{cm}$",
+    "$2.5\\,\\mathrm{cm}$"
+   ],
+   "answer": 0,
+   "solution": "$\\Delta y = \\frac{(\\mu - 1)tD}{d} = \\frac{(1.5 - 1)(0.5\\times 10^{-3})(1)}{1\\times 10^{-3}} = 0.25\\,\\mathrm{m} = 25\\,\\mathrm{cm}$."
+  },
+  {
+   "id": "pyq-adv-16",
+   "bank": "pyq",
+   "exam": "advanced",
+   "year": "2020",
+   "chapter": "Atoms & Nuclei",
+   "topic": "Bohr Model & Recoil",
+   "text": "In a photoelectric experiment, the wavelength of the light incident on a metal is changed from $300\\,\\mathrm{nm}$ to $400\\,\\mathrm{nm}$. The decrease in the stopping potential is close to ($\\frac{hc}{e} = 1240\\,\\mathrm{nm\\cdot V}$):",
+   "options": [
+    "$1.03\\,\\mathrm{V}$",
+    "$2.06\\,\\mathrm{V}$",
+    "$0.52\\,\\mathrm{V}$",
+    "$1.50\\,\\mathrm{V}$"
+   ],
+   "answer": 0,
+   "solution": "$\\Delta V_s = \\frac{hc}{e}\\left(\\frac{1}{300} - \\frac{1}{400}\\right) = 1240\\left(\\frac{1}{1200}\\right) \\approx 1.03\\,\\mathrm{V}$."
   }
  ]
 }
