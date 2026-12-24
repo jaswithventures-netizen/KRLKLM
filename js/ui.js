@@ -12,18 +12,24 @@ export function h(tag, props = {}, ...kids) {
 
 export function maths(el) {
   window.renderMathInElement?.(el, {
-    delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '$', right: '$', display: false },
+    ],
     throwOnError: false,
   });
   return el;
 }
+
 export const rich = (text, cls = 'text') => maths(h('div', { className: cls }, text));
 
 let timer;
 export function toast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg; t.style.display = 'block';
-  clearTimeout(timer); timer = setTimeout(() => (t.style.display = 'none'), 5000);
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(timer);
+  timer = setTimeout(() => (t.style.display = 'none'), 5000);
 }
 
 export function field(label, value, oninput, tag = 'input', extra = {}) {
@@ -33,15 +39,28 @@ export function field(label, value, oninput, tag = 'input', extra = {}) {
 }
 
 export const pickFile = (accept, onfile, label, cls = 'btn ghost') =>
-  h('label', { className: cls }, label, h('input', { type: 'file', accept, hidden: true, onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) onfile(f); } }));
+  h('label', { className: cls }, label,
+    h('input', {
+      type: 'file',
+      accept,
+      hidden: true,
+      onchange: e => {
+        const f = e.target.files[0];
+        e.target.value = '';
+        if (f) onfile(f);
+      },
+    }));
 
 // Phone photos are large; shrink to at most `max` pixels so the site stays fast.
 export async function readImage(file, max = 2000) {
-  const bmp = await createImageBitmap(file).catch(() => { throw new Error('That image format is not supported. Use JPG or PNG.'); });
+  const bmp = await createImageBitmap(file).catch(() => {
+    throw new Error('That image format is not supported. Use JPG or PNG.');
+  });
   const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = h('canvas', { width: Math.round(bmp.width * s), height: Math.round(bmp.height * s) });
   const g = c.getContext('2d');
-  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, c.width, c.height);
   g.drawImage(bmp, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.88);
 }

@@ -9,6 +9,7 @@ function open() {
     r.onerror = () => fail(r.error);
   });
 }
+
 async function tx(mode, fn) {
   const db = await open();
   return new Promise((ok, fail) => {
@@ -18,6 +19,7 @@ async function tx(mode, fn) {
     t.onerror = t.onabort = () => fail(t.error);
   });
 }
+
 export const get = key => tx('readonly', s => s.get(key));
 export const set = (key, value) => tx('readwrite', s => s.put(value, key));
 
@@ -28,18 +30,38 @@ const img = v => (/^data:image\/(png|jpe?g|webp|gif);base64,/.test(str(v)) ? v :
 
 // Cleans anything loaded from a file so a bad file cannot break the site.
 export function clean(d) {
-  if (!d || !Array.isArray(d.theory) || !Array.isArray(d.questions)) throw new Error('This is not a classroom content file.');
+  if (!d || !Array.isArray(d.theory) || !Array.isArray(d.questions)) {
+    throw new Error('This is not a classroom content file.');
+  }
   return {
-    version: 1,
+    version: 2,
     updatedAt: Number(d.updatedAt) || 0,
-    profile: { name: str(d.profile?.name), subtitle: str(d.profile?.subtitle), photo: img(d.profile?.photo) },
-    theory: d.theory.map(t => ({ id: str(t.id) || uid(), cls: str(t.cls) === '12' ? '12' : '11', chapter: str(t.chapter), title: str(t.title), body: str(t.body) })),
+    profile: {
+      name: str(d.profile?.name),
+      subtitle: str(d.profile?.subtitle),
+      email: str(d.profile?.email),
+      photo: img(d.profile?.photo),
+    },
+    theory: d.theory.map(t => ({
+      id: str(t.id) || uid(),
+      cls: str(t.cls) === '12' ? '12' : '11',
+      chapter: str(t.chapter),
+      title: str(t.title),
+      body: str(t.body),
+    })),
     questions: d.questions.map(q => ({
-      id: str(q.id) || uid(), bank: q.bank === 'pyq' ? 'pyq' : 'generated',
-      chapter: str(q.chapter), topic: str(q.topic), year: str(q.year), text: str(q.text),
+      id: str(q.id) || uid(),
+      bank: q.bank === 'pyq' ? 'pyq' : 'generated',
+      exam: q.exam === 'advanced' ? 'advanced' : q.exam === 'main' ? 'main' : (q.bank === 'pyq' ? 'main' : ''),
+      chapter: str(q.chapter),
+      topic: str(q.topic),
+      year: str(q.year),
+      text: str(q.text),
       options: [0, 1, 2, 3].map(i => str(q.options?.[i])),
       answer: [0, 1, 2, 3].includes(q.answer) ? q.answer : null,
-      image: img(q.image), showImage: !!q.showImage,
+      solution: str(q.solution),
+      image: img(q.image),
+      showImage: !!q.showImage,
     })),
   };
 }
@@ -48,5 +70,71 @@ export async function published() {
   try {
     const r = await fetch('content.json', { cache: 'no-store' });
     return r.ok ? clean(await r.json()) : null;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
+}
+
+// ---------- Teacher Authentication (client-side IndexedDB) ----------
+async function hashPassword(password) {
+  if (crypto?.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  // Fallback simple hash if crypto.subtle is unavailable on non-HTTPS origins
+  let h = 0;
+  for (let i = 0; i < password.length; i++) h = (Math.imul(31, h) + password.charCodeAt(i)) | 0;
+  return 'fb_' + (h >>> 0).toString(16);
+}
+
+export async function getTeachers() {
+  return (await get('teachers')) || [];
+}
+
+export async function registerTeacher({ name, email, password, subtitle = 'JEE Physics Teacher' }) {
+  const cleanEmail = str(email).trim().toLowerCase();
+  const cleanName = str(name).trim();
+  if (!cleanName) throw new Error('Please enter your full name.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) throw new Error('Please enter a valid email ID.');
+  if (!password || password.length < 6) throw new Error('Password must be at least 6 characters.');
+
+  const teachers = await getTeachers();
+  if (teachers.some(t => t.email === cleanEmail)) {
+    throw new Error('A teacher account with this email ID already exists. Please login instead.');
+  }
+
+  const teacher = {
+    id: uid(),
+    role: 'teacher',
+    name: cleanName,
+    email: cleanEmail,
+    subtitle: str(subtitle).trim() || 'JEE Physics Teacher',
+    passHash: await hashPassword(password),
+    createdAt: Date.now(),
+  };
+  teachers.push(teacher);
+  await set('teachers', teachers);
+  await set('session', { teacherId: teacher.id, email: teacher.email, name: teacher.name, role: 'teacher' });
+  return teacher;
+}
+
+export async function loginTeacher({ email, password }) {
+  const cleanEmail = str(email).trim().toLowerCase();
+  if (!cleanEmail || !password) throw new Error('Enter both email ID and password.');
+  const teachers = await getTeachers();
+  const teacher = teachers.find(t => t.email === cleanEmail);
+  if (!teacher) throw new Error('No teacher account found for this email ID. Please register first.');
+  const hash = await hashPassword(password);
+  if (teacher.passHash !== hash) throw new Error('Incorrect password.');
+  const session = { teacherId: teacher.id, email: teacher.email, name: teacher.name, role: 'teacher' };
+  await set('session', session);
+  return teacher;
+}
+
+export async function getSession() {
+  return (await get('session')) || null;
+}
+
+export async function logoutTeacher() {
+  await set('session', null);
 }

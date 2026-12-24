@@ -1,43 +1,176 @@
 import * as store from './store.js';
 import * as ai from './ai.js';
-import { h, maths, rich, toast, field, pickFile, readImage } from './ui.js';
+import { h, rich, toast, field, pickFile, readImage } from './ui.js';
 
 const view = document.getElementById('view');
-let data, live, settings, draft, messages = [], busy = false;
-const filters = { cls: '11', year: '', chapter: '', topic: '' };
+const headerEl = document.getElementById('app-header');
+
+let data, live, settings, draft, session = null;
+let studentGuest = false;
+let authTab = 'login';
+let messages = [];
+let chatImage = '';
+let busy = false;
+
+const filters = {
+  cls: '11',
+  theorySearch: '',
+  theoryChapter: '',
+  main: { year: '', chapter: '', topic: '', search: '' },
+  advanced: { year: '', chapter: '', topic: '', search: '' },
+};
 const L = 'ABCD';
 
-const teacher = () => !!settings.teacher;
+const teacher = () => !!session && session.role === 'teacher';
 const shown = () => (teacher() ? data : live);
 const uniq = a => [...new Set(a.filter(Boolean))].sort();
 
 async function save() { data.updatedAt = Date.now(); await store.set('data', data); header(); }
 const saveDraft = () => store.set('draft', draft || null);
 const saveSettings = () => store.set('settings', settings);
+const saveChat = () => store.set('chatHistory', messages.slice(-40));
+
+function applyTheme() {
+  if (settings.theme === 'dark' || settings.theme === 'light') {
+    document.documentElement.setAttribute('data-theme', settings.theme);
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+}
+
+document.getElementById('theme-toggle').onclick = async () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  settings.theme = cur === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  await saveSettings();
+};
 
 async function run(fn) {
   if (busy) return;
-  busy = true; document.body.style.cursor = 'wait';
+  busy = true;
+  document.body.style.cursor = 'wait';
   view.querySelectorAll('button').forEach(b => (b.disabled = true));
   try { await fn(); } catch (e) { toast(e.message); }
-  busy = false; document.body.style.cursor = '';
+  busy = false;
+  document.body.style.cursor = '';
   render();
 }
 
-// ---------- header ----------
+// ---------- header & routing ----------
+const route = () => location.hash.slice(2) || 'theory';
+
 function header() {
+  if (!teacher() && !studentGuest) {
+    headerEl.classList.add('hidden');
+    return;
+  }
+  headerEl.classList.remove('hidden');
   const p = shown().profile;
-  document.getElementById('tname').textContent = p.name || 'Physics';
-  document.getElementById('tsub').textContent = p.subtitle;
+  document.getElementById('tname').textContent = p.name || 'Physics Classroom';
+  document.getElementById('tsub').textContent = teacher()
+    ? `${p.subtitle || 'Teacher'} · ${session.email}`
+    : (p.subtitle || 'JEE Main & Advanced');
   const a = document.getElementById('avatar');
   p.photo ? (a.src = p.photo) : a.removeAttribute('src');
+
   const m = document.getElementById('mode');
-  m.textContent = teacher() ? 'Exit teacher mode' : 'Teacher mode';
-  const tabs = [['theory', 'Theory'], ['pyq', 'PYQ'], ['generated', 'Generated Questions'], ...(teacher() ? [['chat', 'Chat portal'], ['settings', 'Settings']] : [])];
-  document.getElementById('nav').replaceChildren(...tabs.map(([id, t]) => h('a', { href: '#/' + id, className: route() === id ? 'on' : '' }, t)));
+  m.textContent = teacher() ? 'Logout' : 'Teacher Login';
+
+  const tabs = [
+    ['theory', 'Theory'],
+    ['pyq-main', 'JEE Main PYQs'],
+    ['pyq-adv', 'JEE Advanced PYQs'],
+    ['generated', 'Generated Questions'],
+    ...(teacher() ? [['chat', 'Chat Portal'], ['settings', 'Settings']] : []),
+  ];
+  document.getElementById('nav').replaceChildren(
+    ...tabs.map(([id, t]) => h('a', { href: '#/' + id, className: route() === id ? 'on' : '' }, t))
+  );
 }
-document.getElementById('mode').onclick = async () => { settings.teacher = !teacher(); await saveSettings(); render(); };
-const route = () => location.hash.slice(2) || 'theory';
+
+document.getElementById('mode').onclick = async () => {
+  if (teacher()) {
+    await store.logoutTeacher();
+    session = null;
+    studentGuest = false;
+    toast('Logged out of teacher account.');
+  } else {
+    studentGuest = false;
+  }
+  render();
+};
+
+// ---------- auth (Teacher Login & New Teacher Register) ----------
+function authView() {
+  let loginEmail = '', loginPass = '';
+  let regName = '', regEmail = '', regSub = 'JEE Physics Teacher', regPass = '', regConfirm = '';
+
+  const doLogin = (e) => {
+    e?.preventDefault();
+    run(async () => {
+      const t = await store.loginTeacher({ email: loginEmail, password: loginPass });
+      session = { teacherId: t.id, email: t.email, name: t.name, role: 'teacher' };
+      if (!data.profile.name || data.profile.name === 'Physics Classroom' || data.profile.name === 'Your name') {
+        data.profile.name = t.name;
+        data.profile.subtitle = t.subtitle;
+        data.profile.email = t.email;
+        await save();
+      }
+      toast(`Welcome back, ${t.name}!`);
+      location.hash = '#/theory';
+    });
+  };
+
+  const doRegister = (e) => {
+    e?.preventDefault();
+    if (regPass !== regConfirm) return toast('Passwords do not match.');
+    run(async () => {
+      const t = await store.registerTeacher({ name: regName, email: regEmail, subtitle: regSub, password: regPass });
+      session = { teacherId: t.id, email: t.email, name: t.name, role: 'teacher' };
+      data.profile.name = t.name;
+      data.profile.subtitle = t.subtitle;
+      data.profile.email = t.email;
+      await save();
+      toast(`Teacher account created for ${t.email}!`);
+      location.hash = '#/theory';
+    });
+  };
+
+  return [
+    h('div', { className: 'auth-wrap' },
+      h('div', { className: 'auth-hero' },
+        h('div', { className: 'auth-logo' }, 'Φ'),
+        h('h1', {}, 'Physics Classroom'),
+        h('p', { className: 'muted' }, 'Complete JEE Main & Advanced Theory, PYQs & AI Portal')),
+      h('div', { className: 'card' },
+        h('div', { className: 'auth-tabs' },
+          h('button', { type: 'button', className: authTab === 'login' ? 'active' : '', onclick: () => { authTab = 'login'; render(); } }, 'Teacher Login'),
+          h('button', { type: 'button', className: authTab === 'register' ? 'active' : '', onclick: () => { authTab = 'register'; render(); } }, 'New Teacher Register')),
+        authTab === 'login'
+          ? h('form', { onsubmit: doLogin },
+              h('p', { className: 'muted' }, 'Only registered teachers can login to edit theory, PYQs, and use the AI portal.'),
+              field('Teacher Email ID', loginEmail, v => (loginEmail = v), 'input', { type: 'email', placeholder: 'teacher@example.com', required: true }),
+              field('Password', loginPass, v => (loginPass = v), 'input', { type: 'password', placeholder: 'Enter password', required: true }),
+              h('div', { className: 'row' },
+                h('button', { type: 'submit', style: 'width:100%' }, 'Login as Teacher')))
+          : h('form', { onsubmit: doRegister },
+              h('p', { className: 'muted' }, 'Create a new teacher account. Your Email ID is required for login.'),
+              field('Full Name', regName, v => (regName = v), 'input', { placeholder: 'e.g. Prof. R. K. Sharma', required: true }),
+              field('Email ID', regEmail, v => (regEmail = v), 'input', { type: 'email', placeholder: 'teacher@example.com', required: true }),
+              field('Title / Subtitle', regSub, v => (regSub = v), 'input', { placeholder: 'e.g. JEE Physics Faculty' }),
+              field('Password (min 6 chars)', regPass, v => (regPass = v), 'input', { type: 'password', placeholder: 'Create password', required: true }),
+              field('Confirm Password', regConfirm, v => (regConfirm = v), 'input', { type: 'password', placeholder: 'Re-enter password', required: true }),
+              h('div', { className: 'row' },
+                h('button', { type: 'submit', style: 'width:100%' }, 'Register Teacher Account'))),
+        h('div', { className: 'divider' }, 'or'),
+        h('button', {
+          type: 'button',
+          className: 'ghost',
+          style: 'width:100%',
+          onclick: () => { studentGuest = true; location.hash = '#/theory'; render(); },
+        }, 'Continue as Student (Read-only Theory & PYQs)')))
+  ];
+}
 
 // ---------- theory ----------
 function theoryForm(t, done) {
@@ -51,6 +184,7 @@ function theoryForm(t, done) {
       h('button', { onclick: () => done(v) }, 'Save'),
       h('button', { className: 'ghost', onclick: render }, 'Cancel')));
 }
+
 async function putTheory(v) {
   if (!v.title.trim()) return toast('Give the sheet a title.');
   v.cls = v.cls.trim() === '12' ? '12' : '11';
@@ -59,91 +193,203 @@ async function putTheory(v) {
   filters.cls = v.cls;
   await save(); render();
 }
+
 function theoryCard(t) {
-  const card = h('div', { className: 'card' }, h('h3', {}, t.title), rich(t.body));
-  if (teacher()) card.append(h('div', { className: 'row' },
-    h('button', { className: 'ghost', onclick: () => card.replaceWith(theoryForm(t, putTheory)) }, 'Edit'),
-    h('button', { className: 'danger', onclick: async () => { if (confirm(`Delete "${t.title}"?`)) { data.theory = data.theory.filter(x => x.id !== t.id); await save(); render(); } } }, 'Delete')));
+  const card = h('div', { className: 'card theory-card' },
+    h('div', { className: 'row', style: 'margin-top:0;margin-bottom:6px;justify-content:space-between' },
+      h('h3', { style: 'margin:0' }, t.title),
+      h('span', { className: 'badge' }, `Class ${t.cls} · ${t.chapter || 'General'}`)),
+    rich(t.body));
+  if (teacher()) {
+    card.append(h('div', { className: 'row' },
+      h('button', { className: 'ghost', onclick: () => card.replaceWith(theoryForm(t, putTheory)) }, 'Edit'),
+      h('button', { className: 'danger', onclick: async () => { if (confirm(`Delete "${t.title}"?`)) { data.theory = data.theory.filter(x => x.id !== t.id); await save(); render(); } } }, 'Delete')));
+  }
   return card;
 }
+
 function theoryView() {
-  const list = shown().theory.filter(t => t.cls === filters.cls);
-  const root = [h('h1', {}, 'Formula sheets'), h('div', { className: 'row' },
-    ['11', '12'].map(c => h('button', { className: filters.cls === c ? '' : 'ghost', onclick: () => { filters.cls = c; render(); } }, 'Class ' + c)),
-    teacher() && h('button', { className: 'ghost', onclick: e => e.target.parentNode.after(theoryForm({ id: store.uid(), cls: filters.cls, chapter: '', title: '', body: '' }, putTheory)) }, '+ Add sheet'))];
-  for (const ch of uniq(list.map(t => t.chapter || 'Other'))) root.push(h('h2', {}, ch), ...list.filter(t => (t.chapter || 'Other') === ch).map(theoryCard));
-  if (!list.length) root.push(h('p', { className: 'muted' }, 'No sheets yet.'));
+  const allCls = shown().theory.filter(t => t.cls === filters.cls);
+  const chapters = uniq(allCls.map(t => t.chapter || 'Other'));
+  if (filters.theoryChapter && !chapters.includes(filters.theoryChapter)) filters.theoryChapter = '';
+
+  const q = filters.theorySearch.trim().toLowerCase();
+  const list = allCls.filter(t => {
+    if (filters.theoryChapter && (t.chapter || 'Other') !== filters.theoryChapter) return false;
+    if (!q) return true;
+    return `${t.chapter} ${t.title} ${t.body}`.toLowerCase().includes(q);
+  });
+
+  const searchInput = h('input', {
+    type: 'search',
+    placeholder: 'Search formulas, chapters, or concepts…',
+    value: filters.theorySearch,
+    oninput: e => { filters.theorySearch = e.target.value; render(); },
+  });
+
+  const root = [
+    h('div', { className: 'page-head' },
+      h('div', {},
+        h('h1', {}, 'Complete JEE Physics Theory'),
+        h('p', { className: 'muted', style: 'margin:0' }, `${shown().theory.length} formula & concept sheets across Class 11 & 12`)),
+      h('div', { className: 'row', style: 'margin-top:0' },
+        h('div', { className: 'seg' },
+          ['11', '12'].map(c => h('button', {
+            className: filters.cls === c ? 'active' : '',
+            onclick: () => { filters.cls = c; filters.theoryChapter = ''; render(); },
+          }, 'Class ' + c))),
+        teacher() && h('button', {
+          className: 'ghost',
+          onclick: e => e.target.closest('.page-head').after(theoryForm({ id: store.uid(), cls: filters.cls, chapter: filters.theoryChapter, title: '', body: '' }, putTheory)),
+        }, '+ Add sheet'))),
+    h('div', { style: 'margin-bottom:10px' }, searchInput),
+    h('div', { className: 'chips' },
+      h('button', { className: 'chip' + (!filters.theoryChapter ? ' active' : ''), onclick: () => { filters.theoryChapter = ''; render(); } }, `All Chapters (${allCls.length})`),
+      chapters.map(ch => h('button', {
+        className: 'chip' + (filters.theoryChapter === ch ? ' active' : ''),
+        onclick: () => { filters.theoryChapter = filters.theoryChapter === ch ? '' : ch; render(); },
+      }, ch))),
+  ];
+
+  for (const ch of uniq(list.map(t => t.chapter || 'Other'))) {
+    root.push(h('h2', {}, ch), ...list.filter(t => (t.chapter || 'Other') === ch).map(theoryCard));
+  }
+  if (!list.length) root.push(h('p', { className: 'muted' }, 'No matching formula sheets found.'));
   return root;
 }
 
 // ---------- questions ----------
 function questionCard(q) {
   let picked = null;
-  const result = h('p', { role: 'status' });
+  let showSol = false;
+  const result = h('p', { role: 'status', style: 'margin:8px 0 0' });
+  const solBox = h('div', { className: 'solution-box', style: 'display:none' },
+    h('b', { style: 'display:block;margin-bottom:4px' }, 'Solution:'),
+    rich(q.solution || 'No step-by-step solution added yet.'));
+
   const opts = q.options.map((o, i) => h('label', { className: 'opt' },
-    h('input', { type: 'radio', name: 'q' + q.id, onchange: () => { picked = i; opts.forEach(x => x.classList.remove('right', 'wrong')); result.textContent = ''; } }),
-    h('b', {}, L[i]), rich(o)));
+    h('input', {
+      type: 'radio', name: 'q' + q.id,
+      onchange: () => { picked = i; opts.forEach(x => x.classList.remove('right', 'wrong')); result.textContent = ''; },
+    }),
+    h('b', {}, L[i] + '.'), rich(o)));
+
   const check = () => {
     if (q.answer === null) return (result.textContent = 'The teacher has not confirmed an answer for this question yet.');
     if (picked === null) return (result.textContent = 'Choose an option first.');
     const ok = picked === q.answer;
     opts[picked].classList.add(ok ? 'right' : 'wrong');
-    result.textContent = ok ? '✓ Correct' : '✗ Not correct. Try again.';
+    result.textContent = ok ? '✓ Correct!' : '✗ Not correct. Try again or check the solution.';
   };
+
+  const solBtn = h('button', {
+    className: 'ghost',
+    onclick: () => {
+      showSol = !showSol;
+      solBox.style.display = showSol ? 'block' : 'none';
+      solBtn.textContent = showSol ? 'Hide solution' : 'Show solution';
+    },
+  }, 'Show solution');
+
+  const examBadge = q.bank === 'pyq'
+    ? h('span', { className: 'badge' + (q.exam === 'advanced' ? ' adv' : '') }, q.exam === 'advanced' ? 'JEE Advanced' : 'JEE Main')
+    : h('span', { className: 'badge' }, 'Practice');
+
   return h('div', { className: 'card' },
-    h('div', { className: 'muted' }, [q.year, q.chapter, q.topic].filter(Boolean).join(' · ')),
+    h('div', { className: 'row', style: 'margin-top:0;margin-bottom:8px' },
+      examBadge,
+      q.year && h('span', { className: 'badge year' }, q.year),
+      h('span', { className: 'muted' }, [q.chapter, q.topic].filter(Boolean).join(' · '))),
     rich(q.text),
-    q.image && (q.showImage || teacher()) && h('img', { className: 'photo', src: q.image, alt: 'Original question photo with diagram' }),
+    q.image && (q.showImage || teacher()) && h('img', { className: 'photo', src: q.image, alt: 'Question diagram' }),
     q.image && teacher() && !q.showImage && h('div', { className: 'muted' }, 'Photo is hidden from students.'),
     opts,
     h('div', { className: 'row' },
       h('button', { onclick: check }, 'Check answer'),
+      (q.solution || q.answer !== null) && solBtn,
       teacher() && h('button', { className: 'ghost', onclick: () => openDraft({ ...q, confirmed: q.answer !== null }) }, 'Edit'),
       teacher() && h('button', { className: 'danger', onclick: async () => { if (confirm('Delete this question?')) { data.questions = data.questions.filter(x => x.id !== q.id); await save(); render(); } } }, 'Delete'),
       teacher() && q.answer === null && h('span', { className: 'warn' }, 'Answer not set')),
-    result);
+    result,
+    solBox);
 }
-const blank = bank => ({ id: store.uid(), bank, chapter: '', topic: '', year: '', text: '', options: ['', '', '', ''], answer: null, confirmed: false, image: '', showImage: false });
+
+const blank = (bank, exam = '') => ({
+  id: store.uid(), bank, exam, chapter: '', topic: '', year: '',
+  text: '', options: ['', '', '', ''], answer: null, solution: '', confirmed: false, image: '', showImage: false,
+});
+
 async function openDraft(d) {
   if (draft && draft.id !== d.id && !confirm('Discard the unsaved question you are working on?')) return;
   draft = structuredClone(d); await saveDraft();
   route() === 'chat' ? render() : (location.hash = '#/chat');
 }
-function select(label, values, key) {
-  const s = h('select', { onchange: e => { filters[key] = e.target.value; render(); } },
+
+function select(label, values, fObj, key) {
+  const s = h('select', { onchange: e => { fObj[key] = e.target.value; render(); } },
     h('option', { value: '' }, 'All'), values.map(v => h('option', { value: v }, v)));
-  s.value = values.includes(filters[key]) ? filters[key] : (filters[key] = '');
+  s.value = values.includes(fObj[key]) ? fObj[key] : (fObj[key] = '');
   return h('label', {}, label, s);
 }
-function pyqView() {
-  const all = shown().questions.filter(q => q.bank === 'pyq');
+
+function pyqExamView(examType) {
+  const isAdv = examType === 'advanced';
+  const f = filters[examType];
+  const all = shown().questions.filter(q => q.bank === 'pyq' && (q.exam || 'main') === examType);
+
   const bar = h('div', { className: 'grid' },
-    select('Year', uniq(all.map(q => q.year)).reverse(), 'year'),
-    select('Chapter', uniq(all.map(q => q.chapter)), 'chapter'),
-    select('Topic', uniq(all.map(q => q.topic)), 'topic'));
-  const list = all.filter(q => ['year', 'chapter', 'topic'].every(k => !filters[k] || q[k] === filters[k]));
-  return [h('h1', {}, 'Previous Year Questions'), bar,
-    teacher() && h('div', { className: 'row' }, h('button', { className: 'ghost', onclick: () => openDraft(blank('pyq')) }, '+ Add PYQ')),
-    h('p', { className: 'muted' }, `${list.length} question(s)`), ...list.map(questionCard)];
+    select('Year (up to 2020)', uniq(all.map(q => q.year)).reverse(), f, 'year'),
+    select('Chapter', uniq(all.map(q => q.chapter)), f, 'chapter'),
+    select('Topic', uniq(all.map(q => q.topic)), f, 'topic'),
+    field('Search', f.search, v => { f.search = v; render(); }, 'input', { type: 'search', placeholder: 'Keyword…' }));
+
+  const qSearch = f.search.trim().toLowerCase();
+  const list = all.filter(q =>
+    ['year', 'chapter', 'topic'].every(k => !f[k] || q[k] === f[k]) &&
+    (!qSearch || `${q.chapter} ${q.topic} ${q.text}`.toLowerCase().includes(qSearch))
+  );
+
+  return [
+    h('div', { className: 'page-head' },
+      h('div', {},
+        h('h1', {}, isAdv ? 'JEE Advanced PYQs (up to 2020)' : 'JEE Main PYQs (up to 2020)'),
+        h('p', { className: 'muted', style: 'margin:0' }, `Showing ${list.length} of ${all.length} ${isAdv ? 'JEE Advanced' : 'JEE Main'} questions`)),
+      teacher() && h('button', { className: 'ghost', onclick: () => openDraft(blank('pyq', examType)) }, `+ Add ${isAdv ? 'JEE Adv' : 'JEE Main'} PYQ`)),
+    h('div', { className: 'card' }, bar),
+    ...list.map(questionCard),
+    !list.length && h('p', { className: 'muted' }, 'No questions match the selected filters.'),
+  ];
 }
+
 function generatedView() {
   const all = shown().questions.filter(q => q.bank === 'generated');
-  return [h('h1', {}, 'Generated Questions'),
-    teacher() && h('div', { className: 'row' }, h('button', { className: 'ghost', onclick: () => openDraft(blank('generated')) }, '+ Add question')),
-    h('p', { className: 'muted' }, all.length ? 'Open a chapter folder.' : 'No questions yet.'),
+  return [
+    h('div', { className: 'page-head' },
+      h('div', {},
+        h('h1', {}, 'Generated & Practice Questions'),
+        h('p', { className: 'muted', style: 'margin:0' }, all.length ? 'Open a chapter folder to practice.' : 'No generated questions yet. Use the Chat Portal to create some!')),
+      teacher() && h('button', { className: 'ghost', onclick: () => openDraft(blank('generated')) }, '+ Add question')),
     ...uniq(all.map(q => q.chapter || 'Unsorted')).map(ch => {
       const items = all.filter(q => (q.chapter || 'Unsorted') === ch);
       return h('details', { className: 'folder' }, h('summary', {}, `📁 ${ch} (${items.length})`), items.map(questionCard));
-    })];
+    }),
+  ];
 }
 
 // ---------- question editor ----------
 const fromAI = (r, base) => ({
   ...base,
-  text: String(r.text || ''), options: [0, 1, 2, 3].map(i => String(r.options?.[i] ?? '')),
-  chapter: String(r.chapter || base.chapter), topic: String(r.topic || base.topic), year: String(r.year || ''),
+  text: String(r.text || ''),
+  options: [0, 1, 2, 3].map(i => String(r.options?.[i] ?? '')),
+  chapter: String(r.chapter || base.chapter),
+  topic: String(r.topic || base.topic),
+  year: String(r.year || base.year || ''),
+  exam: r.exam === 'advanced' ? 'advanced' : r.exam === 'main' ? 'main' : base.exam,
+  solution: String(r.reason || base.solution || ''),
   suggestion: [0, 1, 2, 3].includes(r.suggestedAnswer) ? { answer: r.suggestedAnswer, reason: String(r.reason || '') } : null,
-  warnings: String(r.warnings || ''), answer: null, confirmed: false,
+  warnings: String(r.warnings || ''),
+  answer: null,
+  confirmed: false,
 });
 
 function editor() {
@@ -166,13 +412,14 @@ function editor() {
     const i = data.questions.findIndex(x => x.id === q.id);
     i < 0 ? data.questions.push(q) : (data.questions[i] = q);
     await save(); draft = null; await saveDraft();
-    toast(`Saved to ${q.bank === 'pyq' ? 'PYQ' : 'Generated Questions'} → ${q.chapter}`); render();
+    toast(`Saved to ${q.bank === 'pyq' ? (q.exam === 'advanced' ? 'JEE Advanced PYQs' : 'JEE Main PYQs') : 'Generated Questions'} → ${q.chapter}`);
+    render();
   };
 
   const similar = () => run(async () => {
     if (!d.text.trim()) throw new Error('Add the question text first.');
     const r = await ai.similarQuestion(settings, d, d.image);
-    draft = { ...fromAI(r, { ...d, id: store.uid(), bank: 'generated' }), image: r.hasDiagram ? d.image : '', showImage: false, previous: { ...d, previous: undefined } };
+    draft = { ...fromAI(r, { ...d, id: store.uid(), bank: 'generated', exam: '' }), image: r.hasDiagram ? d.image : '', showImage: false, previous: { ...d, previous: undefined } };
     if (draft.image) draft.warnings = `Check that the diagram still matches the new question. ${draft.warnings}`;
     await saveDraft();
   });
@@ -180,15 +427,22 @@ function editor() {
   const answer = h('select', { onchange: e => { d.answer = e.target.value === '' ? null : Number(e.target.value); unconfirm(); saveDraft(); } },
     h('option', { value: '' }, 'Not set yet'), [...L].map((l, i) => h('option', { value: i }, l)));
   answer.value = d.answer ?? '';
-  const bank = h('select', { onchange: e => { d.bank = e.target.value; saveDraft(); } },
-    h('option', { value: 'generated' }, 'Generated Questions'), h('option', { value: 'pyq' }, 'Previous Year Questions'));
+
+  const bank = h('select', { onchange: e => { d.bank = e.target.value; saveDraft(); render(); } },
+    h('option', { value: 'generated' }, 'Generated Questions'),
+    h('option', { value: 'pyq' }, 'Previous Year Questions (PYQ)'));
   bank.value = d.bank;
 
+  const examSel = h('select', { onchange: e => { d.exam = e.target.value; saveDraft(); } },
+    h('option', { value: 'main' }, 'JEE Main'),
+    h('option', { value: 'advanced' }, 'JEE Advanced'));
+  examSel.value = d.exam || 'main';
+
   return h('section', { className: 'card' },
-    h('h2', {}, 'Review the question'),
+    h('h2', { style: 'margin-top:0' }, 'Question Editor'),
     d.warnings && h('p', { className: 'warn' }, d.warnings),
     d.image && h('img', { className: 'photo', src: d.image, alt: 'Original photo' }),
-    d.image && h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: d.showImage, onchange: e => { d.showImage = e.target.checked; saveDraft(); } }), 'Show this photo to students (check it has no marked answer)'),
+    d.image && h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: d.showImage, onchange: e => { d.showImage = e.target.checked; saveDraft(); } }), 'Show this photo to students'),
     h('div', { className: 'row' },
       pickFile('image/*', f => run(async () => { d.image = await readImage(f); await saveDraft(); }), d.image ? 'Replace photo' : 'Attach photo'),
       d.image && h('button', { className: 'ghost', onclick: () => run(async () => { Object.assign(draft, fromAI(await ai.readQuestion(settings, d.image), d)); await saveDraft(); }) }, 'Read photo again')),
@@ -197,80 +451,161 @@ function editor() {
     preview,
     h('div', { className: 'grid' },
       h('label', {}, 'Save in', bank),
-      field('Chapter', d.chapter, set('chapter')), field('Topic', d.topic, set('topic')), field('Year (PYQ)', d.year, set('year'))),
+      d.bank === 'pyq' && h('label', {}, 'Exam', examSel),
+      field('Chapter', d.chapter, set('chapter')),
+      field('Topic', d.topic, set('topic')),
+      field('Year (PYQ)', d.year, set('year'))),
+    field('Step-by-step Solution', d.solution || '', v => { d.solution = v; saveDraft(); }, 'textarea', { rows: 3 }),
     d.suggestion && h('div', { className: 'muted' }, rich(`AI suggests ${L[d.suggestion.answer]} (please verify). ${d.suggestion.reason}`)),
     h('label', {}, 'Correct answer', answer),
     h('label', { className: 'inline' }, confirmBox, 'I have checked this answer myself'),
-    h('p', {}, h('b', {}, 'What should happen next?')),
     h('div', { className: 'row' },
-      h('button', { onclick: saveQ }, 'Save this question'),
-      h('button', { className: 'ghost', onclick: similar }, 'Generate a similar question'),
+      h('button', { onclick: saveQ }, 'Save question'),
+      h('button', { className: 'ghost', onclick: similar }, 'Generate similar question'),
       d.previous && h('button', { className: 'ghost', onclick: async () => { draft = d.previous; await saveDraft(); render(); } }, 'Back to original'),
       h('button', { className: 'danger', onclick: async () => { if (confirm('Discard this question?')) { draft = null; await saveDraft(); render(); } } }, 'Discard')));
 }
 
-// ---------- chat ----------
+// ---------- chat portal ----------
 async function photoIn(file) {
   if (draft && !confirm('Discard the unsaved question you are working on?')) return;
   await run(async () => {
     draft = { ...blank('generated'), image: await readImage(file) };
-    await saveDraft(); // the photo is kept even if reading fails
-    if (!settings.key) throw new Error('Photo attached. Add an AI key in Settings to read it, or type the question.');
+    await saveDraft();
+    if (!settings.key) throw new Error('Photo attached. Add a Gemini AI key in Settings to auto-read it, or type the question.');
     toast('Reading the photo…');
     Object.assign(draft, fromAI(await ai.readQuestion(settings, draft.image), draft));
     await saveDraft();
   });
 }
 
-function actionCard(a, m) {
+function actionCard(a) {
   const old = data.theory.find(t => t.id === a.id);
   const q = data.questions.find(x => x.id === a.id);
   let label, body, apply;
   if (a.type === 'add_theory') {
-    label = `Add sheet to Class ${a.cls}: ${a.title}`; body = a.body;
+    label = `Add sheet to Class ${a.cls}: ${a.title}`;
+    body = a.body;
     apply = () => data.theory.push(...store.clean({ theory: [{ ...a, id: store.uid() }], questions: [] }).theory);
   } else if (a.type === 'update_theory' && old) {
-    label = `Change sheet: ${old.title}`; body = `NEW\n${a.body || old.body}\n\nBEFORE\n${old.body}`;
+    label = `Update sheet: ${old.title}`;
+    body = `NEW:\n${a.body || old.body}\n\nBEFORE:\n${old.body}`;
     apply = () => Object.assign(old, { title: String(a.title || old.title), body: String(a.body || old.body) });
   } else if (a.type === 'delete_theory' && old) {
-    label = `Delete sheet: ${old.title}`; body = old.body;
+    label = `Delete sheet: ${old.title}`;
+    body = old.body;
     apply = () => (data.theory = data.theory.filter(t => t !== old));
   } else if (a.type === 'move_question' && q) {
-    label = `Move question to ${a.chapter} / ${a.topic || q.topic}`; body = q.text;
+    label = `Move question to ${a.chapter} / ${a.topic || q.topic}`;
+    body = q.text;
     apply = () => Object.assign(q, { chapter: String(a.chapter || q.chapter), topic: String(a.topic || q.topic) });
+  } else if (a.type === 'add_question' && a.text) {
+    const bankLabel = a.bank === 'pyq' ? (a.exam === 'advanced' ? 'JEE Advanced PYQs' : 'JEE Main PYQs') : 'Generated Questions';
+    label = `Add question to ${bankLabel} (${a.chapter || 'General'})`;
+    body = `${a.text}\n\n${(a.options || []).map((o, i) => `${L[i]}. ${o}`).join('\n')}\n\nAnswer: ${L[a.answer] || '?'}\nSolution: ${a.solution || ''}`;
+    apply = () => data.questions.push(...store.clean({ theory: [], questions: [{ ...a, id: store.uid() }] }).questions);
   } else return null;
-  return h('div', { className: 'card' }, h('h3', {}, label), rich(body || ''),
-    a.done ? h('div', { className: 'muted' }, a.done) : h('div', { className: 'row' },
-      h('button', { onclick: async () => { apply(); a.done = 'Applied'; await save(); render(); } }, 'Apply'),
-      h('button', { className: 'ghost', onclick: () => { a.done = 'Dismissed'; render(); } }, 'Dismiss')));
+
+  return h('div', { className: 'card' },
+    h('h3', {}, label),
+    rich(body || ''),
+    a.done
+      ? h('div', { className: 'muted' }, a.done)
+      : h('div', { className: 'row' },
+          h('button', { onclick: async () => { apply(); a.done = '✓ Applied'; await save(); await saveChat(); render(); } }, 'Apply'),
+          h('button', { className: 'ghost', onclick: async () => { a.done = 'Dismissed'; await saveChat(); render(); } }, 'Dismiss')));
 }
 
 async function send(text) {
-  if (!text.trim() || busy) return;
-  const history = messages.slice(-6).map(m => ({ who: m.me ? 'teacher' : 'assistant', text: m.text }));
-  messages.push({ me: true, text });
+  const cleanText = text.trim();
+  if ((!cleanText && !chatImage) || busy) return;
+  const imgToSend = chatImage;
+  chatImage = '';
+  const history = messages.slice(-8).map(m => ({ who: m.me ? 'teacher' : 'assistant', text: m.text }));
+  messages.push({ me: true, text: cleanText || '(Attached image)', image: imgToSend, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+  await saveChat();
+
   await run(async () => {
-    const context = { theory: data.theory, questions: data.questions.map(q => ({ id: q.id, bank: q.bank, chapter: q.chapter, topic: q.topic, year: q.year, text: q.text.slice(0, 200) })) };
-    const r = await ai.chat(settings, text, context, history);
-    messages.push({ text: String(r.reply || ''), actions: Array.isArray(r.actions) ? r.actions : [], show: Array.isArray(r.show) ? r.show : [] });
+    const context = {
+      theory: data.theory.map(t => ({ id: t.id, cls: t.cls, chapter: t.chapter, title: t.title, body: settings.key ? t.body.slice(0, 120) : t.body })),
+      questions: data.questions.map(q => ({ id: q.id, bank: q.bank, exam: q.exam, chapter: q.chapter, topic: q.topic, year: q.year, text: q.text.slice(0, 180) })),
+    };
+    const r = await ai.chat(settings, cleanText || 'Solve or explain the physics problem in this image.', context, history, imgToSend);
+    messages.push({
+      text: String(r.reply || ''),
+      actions: Array.isArray(r.actions) ? r.actions : [],
+      show: Array.isArray(r.show) ? r.show : [],
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    });
+    await saveChat();
   });
 }
 
 function chatView() {
-  const input = h('textarea', { rows: 2, placeholder: 'e.g. Add the lens maker’s formula to Class 12 Ray Optics' });
-  return [h('h1', {}, 'Chat portal'),
-    !settings.key && h('p', { className: 'warn' }, 'No AI key yet. Add one in Settings. You can still type questions by hand.'),
-    ...messages.map(m => h('div', {},
-      h('div', { className: 'card' + (m.me ? ' me' : '') }, rich(m.text)),
-      (m.actions || []).map(a => actionCard(a, m)),
+  const input = h('textarea', {
+    rows: 2,
+    placeholder: 'Ask a JEE Physics doubt, search formulas/PYQs, or request a new question… (Enter to send, Shift+Enter for new line)',
+    onkeydown: e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        send(input.value);
+      }
+    },
+  });
+
+  const quickPrompts = [
+    'Show Rotational Dynamics formulas',
+    'Show JEE Advanced Optics PYQs',
+    'Generate a JEE Main level MCQ on Electrostatics with solution',
+    'Explain Gauss\'s Law with an example',
+  ];
+
+  const log = h('div', { className: 'chat-log' },
+    !messages.length && h('div', { className: 'card' },
+      h('h3', {}, 'Smart Physics Assistant'),
+      h('p', { className: 'muted', style: 'margin:0' }, settings.key
+        ? 'Connected to Gemini AI. Ask derivations, solve student doubts, generate JEE Main/Advanced questions, or update theory sheets.'
+        : 'Running in Built-in Local Mode (no API key yet). You can search all JEE formulas & PYQs, or add a Gemini API key in Settings for full AI tutoring.')),
+    ...messages.map(m => h('div', { style: 'display:flex;flex-direction:column' },
+      h('div', { className: 'msg' + (m.me ? ' me' : '') },
+        h('div', { className: 'msg-head' },
+          h('b', {}, m.me ? (session?.name || 'Teacher') : 'Physics Assistant'),
+          h('span', {}, m.time || '')),
+        m.image && h('img', { className: 'photo', src: m.image, alt: 'Uploaded physics image', style: 'max-height:200px' }),
+        rich(m.text)),
+      (m.actions || []).map(a => actionCard(a)),
       (m.show || []).map(id => {
-        const t = data.theory.find(x => x.id === id), q = data.questions.find(x => x.id === id);
+        const t = data.theory.find(x => x.id === id);
+        const q = data.questions.find(x => x.id === id);
         return t ? theoryCard(t) : q ? questionCard(q) : null;
-      }))),
-    draft && editor(),
-    h('div', { className: 'card' }, input, h('div', { className: 'row' },
-      h('button', { onclick: () => send(input.value) }, 'Send'),
-      pickFile('image/*', photoIn, '📷 Upload or take a question photo')))];
+      }))));
+
+  setTimeout(() => { log.scrollTop = log.scrollHeight; }, 0);
+
+  return [
+    h('div', { className: 'page-head' },
+      h('div', {},
+        h('h1', {}, 'AI Chat Portal'),
+        h('span', { className: 'badge' }, settings.key ? `Gemini (${settings.model || ai.DEFAULT_MODEL})` : 'Built-in Local Mode')),
+      messages.length > 0 && h('button', {
+        className: 'ghost',
+        onclick: async () => { messages = []; await saveChat(); render(); },
+      }, 'Clear chat')),
+    h('div', { className: 'chips' },
+      quickPrompts.map(p => h('button', { className: 'chip', onclick: () => send(p) }, p))),
+    h('div', { className: 'chat-shell' },
+      log,
+      draft && editor(),
+      h('div', { className: 'chat-composer' },
+        input,
+        chatImage && h('div', { className: 'row' },
+          h('img', { className: 'chat-thumb', src: chatImage, alt: 'Attached' }),
+          h('button', { className: 'danger', onclick: () => { chatImage = ''; render(); } }, 'Remove image')),
+        h('div', { className: 'row' },
+          h('button', { onclick: () => send(input.value) }, 'Send'),
+          pickFile('image/*', f => run(async () => { chatImage = await readImage(f); }), '📎 Attach image to ask'),
+          pickFile('image/*', photoIn, '📷 Photo → Question Editor'))))
+  ];
 }
 
 // ---------- settings ----------
@@ -278,51 +613,71 @@ function download(name, obj) {
   const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' })), download: name });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+
 function settingsView() {
   const p = data.profile;
-  return [h('h1', {}, 'Settings'),
-    h('div', { className: 'card' }, h('h3', {}, 'Teacher profile'),
+  return [
+    h('h1', {}, 'Teacher Settings'),
+    h('div', { className: 'card' },
+      h('h3', {}, 'Teacher Profile'),
+      h('p', { className: 'muted' }, `Logged in as: ${session?.email || 'Teacher'}`),
       p.photo && h('img', { className: 'photo', src: p.photo, alt: 'Teacher', style: 'max-height:140px' }),
       h('div', { className: 'row' }, pickFile('image/*', f => run(async () => { p.photo = await readImage(f, 400); await save(); }), 'Choose photo')),
       field('Name', p.name, v => { p.name = v; save(); }),
-      field('Line under the name', p.subtitle, v => { p.subtitle = v; save(); })),
-    h('div', { className: 'card' }, h('h3', {}, 'AI connection (Google Gemini)'),
-      h('p', { className: 'muted' }, 'The key stays in this browser and is never put in the published files. Get one at aistudio.google.com. On the free tier Google may use what you send to improve its products, so do not send student details.'),
-      field('API key', settings.key, v => { settings.key = v.trim(); saveSettings(); }, 'input', { type: 'password', autocomplete: 'off' }),
+      field('Subtitle', p.subtitle, v => { p.subtitle = v; save(); })),
+    h('div', { className: 'card' },
+      h('h3', {}, 'AI Connection (Google Gemini)'),
+      h('p', { className: 'muted' }, 'Your API key stays in your browser only and is never exported into content.json. Get a key at aistudio.google.com.'),
+      field('API Key', settings.key, v => { settings.key = v.trim(); saveSettings(); }, 'input', { type: 'password', autocomplete: 'off' }),
       field('Model', settings.model || ai.DEFAULT_MODEL, v => { settings.model = v.trim(); saveSettings(); })),
-    h('div', { className: 'card' }, h('h3', {}, 'Publish to students'),
-      h('p', { className: 'muted' }, 'Your edits are saved only in this browser. To show them to students, download content.json and upload it to your GitHub repository, replacing the old one.'),
+    h('div', { className: 'card' },
+      h('h3', {}, 'Publish to Students'),
+      h('p', { className: 'muted' }, 'Edits are saved locally in this browser. To publish updates to GitHub Pages, download content.json and replace the file in your repository.'),
       h('div', { className: 'row' },
         h('button', { onclick: () => download('content.json', data) }, 'Download content.json'),
         pickFile('.json,application/json', f => run(async () => {
           const d = store.clean(JSON.parse(await f.text()));
           if (!confirm('Replace everything in this browser with this file?')) return;
           await store.set('backup', data); data = d; await save();
-        }), 'Restore from file')))];
+        }), 'Restore from file')))
+  ];
 }
 
 // ---------- start ----------
 function render() {
   header();
+  if (!teacher() && !studentGuest) {
+    view.replaceChildren(...authView().filter(Boolean));
+    return;
+  }
   const r = route();
-  const views = { theory: theoryView, pyq: pyqView, generated: generatedView, ...(teacher() ? { chat: chatView, settings: settingsView } : {}) };
+  const views = {
+    theory: theoryView,
+    'pyq-main': () => pyqExamView('main'),
+    'pyq-adv': () => pyqExamView('advanced'),
+    generated: generatedView,
+    ...(teacher() ? { chat: chatView, settings: settingsView } : {}),
+  };
   view.replaceChildren(...(views[r] || theoryView)().filter(Boolean));
 }
 
 async function start() {
   const pub = await store.published();
   settings = (await store.get('settings')) || {};
+  applyTheme();
+  session = await store.getSession();
   const local = await store.get('data');
-  const empty = { version: 1, updatedAt: 0, profile: { name: '', subtitle: '', photo: '' }, theory: [], questions: [] };
-  // A newer published file (e.g. from another device) wins; the old local copy is kept as a backup.
-  if (local && (!pub || local.updatedAt > pub.updatedAt)) data = local;
+  const empty = { version: 2, updatedAt: 0, profile: { name: 'Physics Classroom', subtitle: 'JEE Main & Advanced', email: '', photo: '' }, theory: [], questions: [] };
+  if (local && (!pub || local.updatedAt > pub.updatedAt)) data = store.clean(local);
   else {
-    if (local && local.updatedAt < pub.updatedAt) await store.set('backup', local);
+    if (local && pub && local.updatedAt < pub.updatedAt) await store.set('backup', local);
     data = structuredClone(pub || empty);
   }
   live = pub || empty;
   draft = await store.get('draft');
+  messages = (await store.get('chatHistory')) || [];
   addEventListener('hashchange', render);
   render();
 }
+
 start().catch(e => (view.textContent = 'Could not start: ' + e.message));
