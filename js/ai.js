@@ -15,7 +15,7 @@ const PROVIDERS = {
       body: JSON.stringify({
         system_instruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts }],
-        generationConfig: { responseMimeType: 'application/json' },
+        generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 4096 },
       }),
     });
     const body = await r.json().catch(() => ({}));
@@ -29,10 +29,15 @@ const PROVIDERS = {
   },
 };
 
-// LaTeX backslashes are often under-escaped inside JSON; repair the common cases.
+// LaTeX backslashes (\tau, \frac, \rho, \beta, \nu, \vec, etc.) are often under-escaped inside JSON; repair them.
 export function parseJSON(text) {
-  const raw = text.replace(/^\s*```(?:json)?|```\s*$/g, '');
-  const fixed = raw.replace(/\\\\|\\(?!["\/]|u[0-9a-fA-F]{4}|n(?![a-z]))/g, m => (m.length === 2 ? m : '\\\\'));
+  const raw = text.replace(/^\s*```(?:json)?|```\s*$/g, '').trim();
+  // Escape single backslashes that are not valid JSON escapes, AND escape \t, \f, \r, \b, \n when followed by letters (e.g. \tau, \frac, \rho, \beta, \nu).
+  const fixed = raw.replace(/\\\\|\\([bfnrt][a-zA-Z])|\\(?![bfnrt"\\\/]|u[0-9a-fA-F]{4})/g, (m, esc) => {
+    if (m === '\\\\') return m;
+    if (esc) return '\\\\' + esc;
+    return '\\\\';
+  });
   try { return JSON.parse(fixed); } catch { return JSON.parse(raw); }
 }
 
@@ -43,7 +48,7 @@ async function ask(cfg, system, prompt, image) {
   try { return parseJSON(out); } catch { throw new Error('The AI reply could not be read. Please try again.'); }
 }
 
-const MATHS = 'Write all maths and symbols as LaTeX between single dollar signs, e.g. $\\lambda = \\frac{h}{p}$. In JSON strings every LaTeX backslash must be doubled. Keep Greek letters exact.';
+const MATHS = 'ALWAYS wrap every mathematical symbol, vector, or formula in single dollar signs $...$ (or $$...$$ for display equations), e.g. $\\vec{L} = \\vec{r} \\times \\vec{p}$ and $\\vec{\\tau} = \\frac{d\\vec{L}}{dt}$. Never write bare LaTeX without dollar signs. In JSON strings every LaTeX backslash MUST be doubled (e.g. \\\\vec, \\\\tau, \\\\frac).';
 const SHAPE = 'Return JSON only: {"text": string, "options": [4 strings without A/B/C/D labels], "chapter": string, "topic": string, "year": string (only if printed, else ""), "exam": "main"|"advanced"|"", "hasDiagram": boolean, "suggestedAnswer": 0-3 or null, "reason": short string, "warnings": string}';
 
 export const readQuestion = (cfg, image) => ask(cfg,

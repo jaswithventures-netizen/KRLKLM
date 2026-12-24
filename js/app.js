@@ -392,6 +392,30 @@ const fromAI = (r, base) => ({
   confirmed: false,
 });
 
+const SYMBOLS = [
+  ['vec', '$\\vec{}$'], ['frac', '$\\frac{}{}$'], ['√', '$\\sqrt{}$'],
+  ['θ', '$\\theta$'], ['τ', '$\\tau$'], ['ω', '$\\omega$'], ['Δ', '$\\Delta$'],
+  ['π', '$\\pi$'], ['×', '$\\times$'], ['·', '$\\cdot$'], ['²', '$^2$'], ['₀', '$_0$'],
+];
+
+function mathBar(getEl, onUpdate) {
+  return h('div', { className: 'chips', style: 'margin:6px 0' },
+    SYMBOLS.map(([label, snippet]) => h('button', {
+      type: 'button',
+      className: 'chip',
+      title: 'Insert ' + snippet,
+      onclick: () => {
+        const el = getEl();
+        if (!el) return;
+        const s = el.selectionStart ?? el.value.length;
+        const e = el.selectionEnd ?? el.value.length;
+        el.value = el.value.slice(0, s) + snippet + el.value.slice(e);
+        el.focus();
+        onUpdate(el.value);
+      },
+    }, label)));
+}
+
 function editor() {
   const d = draft;
   const preview = h('div', { className: 'card' });
@@ -403,6 +427,9 @@ function editor() {
   };
   const set = (k, checkKey) => v => { d[k] = v; if (checkKey) unconfirm(); paint(); };
   paint();
+
+  const qField = field('Question (use $...$ for math symbols)', d.text, set('text', true), 'textarea', { rows: 4 });
+  const qInput = qField.querySelector('textarea');
 
   const saveQ = async () => {
     if (!d.text.trim() || d.options.some(o => !o.trim())) return toast('Fill in the question and all four options.');
@@ -446,7 +473,8 @@ function editor() {
     h('div', { className: 'row' },
       pickFile('image/*', f => run(async () => { d.image = await readImage(f); await saveDraft(); }), d.image ? 'Replace photo' : 'Attach photo'),
       d.image && h('button', { className: 'ghost', onclick: () => run(async () => { Object.assign(draft, fromAI(await ai.readQuestion(settings, d.image), d)); await saveDraft(); }) }, 'Read photo again')),
-    field('Question', d.text, set('text', true), 'textarea', { rows: 4 }),
+    mathBar(() => qInput, set('text', true)),
+    qField,
     d.options.map((o, i) => field('Option ' + L[i], o, v => { d.options[i] = v; unconfirm(); paint(); })),
     preview,
     h('div', { className: 'grid' },
@@ -508,11 +536,23 @@ function actionCard(a) {
 
   return h('div', { className: 'card' },
     h('h3', {}, label),
+    a.image && h('img', { className: 'photo', src: a.image, alt: 'Question picture', style: 'max-height:220px' }),
     rich(body || ''),
     a.done
       ? h('div', { className: 'muted' }, a.done)
       : h('div', { className: 'row' },
           h('button', { onclick: async () => { apply(); a.done = '✓ Applied'; await save(); await saveChat(); render(); } }, 'Apply'),
+          a.type === 'add_question' && pickFile('image/*', f => run(async () => { a.image = await readImage(f); a.showImage = true; await saveChat(); }), a.image ? '🖼️ Change picture' : '🖼️ Attach picture'),
+          a.type === 'add_question' && h('button', {
+            className: 'ghost',
+            onclick: () => openDraft({
+              ...blank(a.bank || 'generated', a.exam || ''),
+              ...a,
+              id: store.uid(),
+              confirmed: [0, 1, 2, 3].includes(a.answer),
+              showImage: !!a.image,
+            }),
+          }, '✏️ Open in Editor'),
           h('button', { className: 'ghost', onclick: async () => { a.done = 'Dismissed'; await saveChat(); render(); } }, 'Dismiss')));
 }
 
@@ -531,9 +571,15 @@ async function send(text) {
       questions: data.questions.map(q => ({ id: q.id, bank: q.bank, exam: q.exam, chapter: q.chapter, topic: q.topic, year: q.year, text: q.text.slice(0, 180) })),
     };
     const r = await ai.chat(settings, cleanText || 'Solve or explain the physics problem in this image.', context, history, imgToSend);
+    const actions = (Array.isArray(r.actions) ? r.actions : []).map(a => {
+      if (a.type === 'add_question' && imgToSend && !a.image) {
+        return { ...a, image: imgToSend, showImage: true };
+      }
+      return a;
+    });
     messages.push({
       text: String(r.reply || ''),
-      actions: Array.isArray(r.actions) ? r.actions : [],
+      actions,
       show: Array.isArray(r.show) ? r.show : [],
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     });
