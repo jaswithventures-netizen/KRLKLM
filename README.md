@@ -15,7 +15,7 @@ Plain HTML, CSS and JavaScript. No build step and no server.
 Double-clicking index.html will not work.
 
 ## First-time setup (teacher)
-1. Press **Teacher mode**, open **Settings**, add your name and photo.
+1. Choose **New Teacher Register**, then open **Settings** and add your photo.
 2. Create a key at https://aistudio.google.com and paste it in Settings.
 3. Check the starter formula sheets and delete the sample question.
 
@@ -25,7 +25,7 @@ to the repository (replacing the old file). Students see it after GitHub Pages u
 Keep the downloaded file as your backup too.
 
 ## Limits of this version
-- "Teacher mode" is not a password. Anyone can switch it on, but their edits stay in their own browser;
+- The teacher login is checked only inside the browser. Anyone can register, but their edits stay in their own browser;
   only someone with access to your GitHub repository can change what others see.
 - Everything in content.json is public, including answer keys and any photos you show or hide on screen.
   Do not rely on it for graded tests.
@@ -40,3 +40,13 @@ Keep the downloaded file as your backup too.
 - Look: `styles.css`
 
 Maths is drawn with KaTeX (MIT licence, see `vendor/katex/LICENSE`).
+
+## Diagrams
+Built-in diagrams are in `figures/`. Teachers can pick one, or upload their own, on any sheet or question.
+Photos of questions have their diagram cut out automatically when the AI finds it; check the crop.
+
+## Previous year questions
+Students only see questions marked verified. The starter questions are **not** verified: they were not
+checked against official papers, so students see them as practice questions. Import pages from official
+papers on the PYQ tabs, set answers from the official key, then press **Mark verified**.
+Only four-option, single-answer questions are supported.

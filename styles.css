@@ -446,3 +446,17 @@ details.folder > summary {
   z-index: 50;
   box-shadow: var(--shadow);
 }
+
+.figure { display: block; max-width: min(100%, 440px); height: auto; margin: 10px 0; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.badge.warnbadge { background: var(--bad-soft); color: var(--bad); }
+
+/* Maths keyboard */
+#kbd-btn { position: fixed; right: 14px; bottom: 14px; z-index: 40; box-shadow: var(--shadow); }
+#kbd { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(0,0,0,.18); padding: 8px 10px 12px; max-height: 46vh; overflow-y: auto; }
+#kbd[hidden] { display: none; }
+#kbd .bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; max-width: 960px; margin: 0 auto 8px; }
+#kbd .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 5px; max-width: 960px; margin: 0 auto; }
+#kbd .keys button { background: var(--card-alt); color: var(--ink); border-color: var(--line); padding: 7px 2px; min-height: 42px; }
+#kbd .peek { max-width: 960px; margin: 0 auto 8px; min-height: 1.6em; overflow-x: auto; }
+body.kbd-open { padding-bottom: 48vh; }
+body.kbd-open .chat-composer { position: static; }
