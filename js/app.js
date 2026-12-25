@@ -434,6 +434,32 @@ function generatedView() {
 }
 
 // ---------- question editor ----------
+// Shows the formatted text. Clicking it opens the source for editing.
+function mathField(label, value, oninput, tall) {
+  let text = value || '';
+  const view = h('div', { className: 'mathview' + (tall ? ' tall' : ''), tabIndex: 0, title: 'Click to edit' });
+  const input = h('textarea', { rows: 1, hidden: true, 'aria-label': label });
+  const grow = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight + 4, 480) + 'px'; };
+  const paint = () => view.replaceChildren(text.trim() ? rich(text) : h('span', { className: 'muted' }, 'Click to type'));
+  const edit = () => {
+    if (!input.hidden) return;
+    input.style.minHeight = view.offsetHeight + 'px';
+    view.hidden = true; input.hidden = false;
+    input.value = text; grow(); input.focus();
+  };
+  input.addEventListener('input', () => { text = input.value; oninput(text); grow(); });
+  input.addEventListener('reveal', edit);
+  input.addEventListener('blur', () => {
+    if (document.body.classList.contains('kbd-open')) return;
+    input.hidden = true; view.hidden = false; paint();
+  });
+  view.addEventListener('click', edit);
+  view.addEventListener('focus', edit);
+  input.value = text;
+  paint();
+  return h('div', { className: 'mathfield' }, h('div', { className: 'cap' }, label), view, input);
+}
+
 async function readInto(base, image) {
   const r = await ai.readQuestion(settings, image);
   const next = fromAI(r, { ...base, image });
@@ -461,17 +487,12 @@ const fromAI = (r, base) => ({
 
 function editor() {
   const d = draft;
-  const preview = h('div', { className: 'card' });
   const confirmBox = h('input', { type: 'checkbox', checked: !!d.confirmed, onchange: e => { d.confirmed = e.target.checked; saveDraft(); } });
   const unconfirm = () => { d.confirmed = confirmBox.checked = false; };
-  const paint = () => {
-    preview.replaceChildren(h('div', { className: 'muted' }, 'Preview'), rich(d.text), ...d.options.map((o, i) => rich(`${L[i]}. ${o}`)));
-    saveDraft();
-  };
-  const set = (k, checkKey) => v => { d[k] = v; if (checkKey) unconfirm(); paint(); };
-  paint();
+  const set = (k, checkKey) => v => { d[k] = v; if (checkKey) unconfirm(); saveDraft(); };
+  saveDraft();
 
-  const qField = field('Question (use $...$ for math symbols)', d.text, set('text', true), 'textarea', { rows: 4 });
+  const qField = mathField('Question', d.text, set('text', true));
 
   const saveQ = async () => {
     if (!d.text.trim() || d.options.some(o => !o.trim())) return toast('Fill in the question and all four options.');
@@ -517,10 +538,9 @@ function editor() {
       d.image && h('button', { className: 'ghost', onclick: () => cropDialog(d.image, async url => { d.figureImg = url; d.figure = ''; d.showImage = false; await saveDraft(); render(); }) }, '✂ Crop diagram from photo'),
       d.image && h('button', { className: 'ghost', onclick: () => run(async () => { draft = await readInto(d, d.image); await saveDraft(); }) }, 'Read photo again')),
     qField,
-    d.options.map((o, i) => field('Option ' + L[i], o, v => { d.options[i] = v; unconfirm(); paint(); })),
+    d.options.map((o, i) => mathField('Option ' + L[i], o, v => { d.options[i] = v; unconfirm(); saveDraft(); })),
     diagram(d),
     diagramPicker(d, () => { saveDraft(); render(); }),
-    preview,
     h('div', { className: 'grid' },
       h('label', {}, 'Save in', bank),
       d.bank === 'pyq' && h('label', {}, 'Exam', examSel),
@@ -528,8 +548,8 @@ function editor() {
       field('Topic', d.topic, set('topic')),
       field('Year (PYQ)', d.year, set('year'))),
     d.bank === 'pyq' && h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: !!d.verified, onchange: e => { d.verified = e.target.checked; saveDraft(); } }), 'I checked this against the official paper (students see it in PYQs)'),
-    field('Step-by-step Solution', d.solution || '', v => { d.solution = v; saveDraft(); }, 'textarea', { rows: 3 }),
-    d.suggestion && h('div', { className: 'muted' }, rich(`AI suggests ${L[d.suggestion.answer]} (please verify). ${d.suggestion.reason}`)),
+    mathField('Step-by-step solution', d.solution, set('solution'), true),
+    d.suggestion && h('div', { className: 'muted' }, `AI suggests ${L[d.suggestion.answer]}. Please check it yourself, because it can be wrong.`),
     h('label', {}, 'Correct answer', answer),
     h('label', { className: 'inline' }, confirmBox, 'I have checked this answer myself'),
     h('div', { className: 'row' },

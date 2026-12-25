@@ -53,7 +53,7 @@ function bold(el) {
   return el;
 }
 
-export const rich = (text, cls = 'text') => bold(maths(h('div', { className: cls }, fixMath(text))));
+export const rich = (text, cls = 'rich') => bold(maths(h('div', { className: cls }, fixMath(text))));
 
 let timer;
 export function toast(msg) {

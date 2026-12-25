@@ -18,7 +18,7 @@ export function initKeyboard() {
   const peek = h('div', { className: 'peek muted' });
   const show = () => peek.replaceChildren(target ? rich(target.value.slice(-200)) : 'Tap a text box, then press a key.');
   const toggle = open => { panel.hidden = !open; opener.hidden = open; document.body.classList.toggle('kbd-open', open); if (open) { show(); target?.scrollIntoView({ block: 'center' }); } };
-  const opener = h('button', { id: 'kbd-btn', type: 'button', onclick: () => toggle(true) }, '∑ Maths keyboard');
+  const opener = h('button', { id: 'kbd-btn', type: 'button', onpointerdown: e => e.preventDefault(), onclick: () => toggle(true) }, '∑ Maths keyboard');
 
   // Remember the box by position too, because screens are sometimes redrawn while typing.
   const boxes = () => [...document.querySelectorAll('#view textarea, #view input')].filter(usable);
@@ -36,6 +36,7 @@ export function initKeyboard() {
     let text = mark < 0 ? snippet : snippet.slice(0, mark) + sel + snippet.slice(mark + 1);
     let caret = mark < 0 ? text.length : mark + sel.length;
     if (!inside) { text = `$${text}$`; caret += 1; }
+    target.dispatchEvent(new Event('reveal'));
     target.value = v.slice(0, s) + text + v.slice(e);
     target.focus();
     target.setSelectionRange(s + caret, s + caret);
