@@ -23,7 +23,37 @@ export function maths(el) {
   return el;
 }
 
-export const rich = (text, cls = 'text') => maths(h('div', { className: cls }, text));
+const CMD = /\\(frac|sqrt|vec|sin|cos|tan|theta|alpha|beta|gamma|delta|Delta|lambda|mu|pi|rho|sigma|tau|omega|Omega|phi|Phi|epsilon|varepsilon|times|cdot|int|oint|sum|hat|left|right|mathrm|text|sqrt|le|ge|pm|approx|propto|infty|partial|implies)(?![a-zA-Z])/;
+const PROSE = /[a-zA-Z]{3,}/g;
+const isEquation = s => !(s.replace(/\\(text|mathrm)\{[^{}]*\}/g, '').replace(/\\[a-zA-Z]+/g, '').match(PROSE) || []).some(w => !/^(sin|cos|tan|max|min|log|net|rms)$/.test(w));
+
+// AI replies sometimes have missing or stray $ signs. Repair them line by line.
+export function fixMath(text) {
+  const blocks = [];
+  const kept = String(text ?? '').replace(/\$\$(?:(?!\$\$|\n\s*\n|\*\*)[\s\S])+\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)/g, m => `\u0001${blocks.push(m) - 1}\u0001`);
+  const lines = kept.split('\n').map(line => {
+    if (!CMD.test(line) || line.includes('\u0001')) return line;
+    const dollars = (line.match(/(?<!\\)\$/g) || []).length;
+    const outside = line.replace(/\$\$?[^$]*\$\$?/g, ' ');
+    if (dollars % 2 === 0 && !CMD.test(outside)) return line;
+    const bare = line.replace(/(?<!\\)\$/g, '').replace(/\s*\|\s*$/, '').trim();
+    if (isEquation(bare)) return `$$${bare}$$`;
+    // Prose mixed with maths: wrap from the first maths token to the last.
+    const m = bare.match(/^(.*?)((?:[A-Za-z]\w{0,2}\s*=\s*)?\\[a-zA-Z]+.*?)([.,;:]?)$/);
+    return m && isEquation(m[2]) ? `${m[1]}$${m[2]}$${m[3]}` : line;
+  });
+  return lines.join('\n').replace(/\u0001(\d+)\u0001/g, (_, i) => blocks[i]);
+}
+
+function bold(el) {
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) if (walker.currentNode.data.includes('**') && !walker.currentNode.parentElement.closest('.katex')) nodes.push(walker.currentNode);
+  for (const n of nodes) n.replaceWith(...n.data.split(/\*\*([^*\n]+)\*\*/).map((p, i) => (i % 2 ? h('b', {}, p) : p)));
+  return el;
+}
+
+export const rich = (text, cls = 'text') => bold(maths(h('div', { className: cls }, fixMath(text))));
 
 let timer;
 export function toast(msg) {
@@ -65,4 +95,19 @@ export async function readImage(file, max = 2000) {
   g.fillRect(0, 0, c.width, c.height);
   g.drawImage(bmp, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.88);
+}
+
+// Cuts the diagram out of a photo. box = [ymin, xmin, ymax, xmax] on a 0-1000 scale.
+export async function cropImage(dataUrl, box) {
+  if (!Array.isArray(box) || box.length !== 4 || !box.every(Number.isFinite)) return '';
+  const im = new Image();
+  im.src = dataUrl;
+  await im.decode();
+  const at = (v, size) => Math.round(Math.min(1000, Math.max(0, v)) / 1000 * size);
+  const y = at(box[0] - 10, im.height), x = at(box[1] - 10, im.width);
+  const w = at(box[3] + 10, im.width) - x, ht = at(box[2] + 10, im.height) - y;
+  if (w < 30 || ht < 30) return '';
+  const c = h('canvas', { width: w, height: ht });
+  c.getContext('2d').drawImage(im, x, y, w, ht, 0, 0, w, ht);
+  return c.toDataURL('image/jpeg', 0.9);
 }

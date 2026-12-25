@@ -1,6 +1,8 @@
 import * as store from './store.js';
 import * as ai from './ai.js';
-import { h, rich, toast, field, pickFile, readImage } from './ui.js';
+import { h, rich, toast, field, pickFile, readImage, cropImage } from './ui.js';
+import { FIGURES } from './figures.js';
+import { initKeyboard } from './keyboard.js';
 
 const view = document.getElementById('view');
 const headerEl = document.getElementById('app-header');
@@ -172,14 +174,34 @@ function authView() {
   ];
 }
 
+// ---------- diagrams ----------
+function diagram(item) {
+  const src = item.figureImg || (FIGURES[item.figure] && `figures/${item.figure}.svg`);
+  return src ? h('img', { className: 'figure', src, alt: FIGURES[item.figure] || 'Diagram', loading: 'lazy' }) : null;
+}
+function diagramPicker(item, changed) {
+  const sel = h('select', { onchange: e => { item.figure = e.target.value; item.figureImg = ''; changed(); } },
+    h('option', { value: '' }, 'None'), Object.entries(FIGURES).map(([k, c]) => h('option', { value: k }, c)));
+  sel.value = FIGURES[item.figure] ? item.figure : '';
+  return h('div', {},
+    h('label', {}, 'Diagram', sel),
+    h('div', { className: 'row' },
+      pickFile('image/*', f => readImage(f, 1200).then(u => { item.figureImg = u; item.figure = ''; changed(); }).catch(e => toast(e.message)), 'Upload own diagram'),
+      (item.figure || item.figureImg) && h('button', { type: 'button', className: 'ghost', onclick: () => { item.figure = ''; item.figureImg = ''; changed(); } }, 'Remove diagram')));
+}
+
 // ---------- theory ----------
 function theoryForm(t, done) {
   const v = { ...t };
+  const slot = h('div');
+  const paintFig = () => slot.replaceChildren(...[diagram(v), diagramPicker(v, paintFig)].filter(Boolean));
+  paintFig();
   return h('div', { className: 'card' },
     field('Class (11 or 12)', v.cls, x => (v.cls = x)),
     field('Chapter', v.chapter, x => (v.chapter = x)),
     field('Title', v.title, x => (v.title = x)),
     field('Formulas and notes, one per line. Put maths between $ signs.', v.body, x => (v.body = x), 'textarea', { rows: 8 }),
+    slot,
     h('div', { className: 'row' },
       h('button', { onclick: () => done(v) }, 'Save'),
       h('button', { className: 'ghost', onclick: render }, 'Cancel')));
@@ -199,6 +221,7 @@ function theoryCard(t) {
     h('div', { className: 'row', style: 'margin-top:0;margin-bottom:6px;justify-content:space-between' },
       h('h3', { style: 'margin:0' }, t.title),
       h('span', { className: 'badge' }, `Class ${t.cls} · ${t.chapter || 'General'}`)),
+    diagram(t),
     rich(t.body));
   if (teacher()) {
     card.append(h('div', { className: 'row' },
@@ -260,6 +283,7 @@ function theoryView() {
 
 // ---------- questions ----------
 function questionCard(q) {
+  const unverified = q.bank === 'pyq' && !q.verified;
   let picked = null;
   let showSol = false;
   const result = h('p', { role: 'status', style: 'margin:8px 0 0' });
@@ -291,22 +315,26 @@ function questionCard(q) {
     },
   }, 'Show solution');
 
-  const examBadge = q.bank === 'pyq'
+  const examBadge = q.bank === 'pyq' && !unverified
     ? h('span', { className: 'badge' + (q.exam === 'advanced' ? ' adv' : '') }, q.exam === 'advanced' ? 'JEE Advanced' : 'JEE Main')
     : h('span', { className: 'badge' }, 'Practice');
+  const flag = unverified && teacher() && h('span', { className: 'badge warnbadge' }, `Unverified · says ${q.exam === 'advanced' ? 'Advanced' : 'Main'} ${q.year}`);
 
   return h('div', { className: 'card' },
     h('div', { className: 'row', style: 'margin-top:0;margin-bottom:8px' },
       examBadge,
-      q.year && h('span', { className: 'badge year' }, q.year),
+      flag,
+      q.year && !unverified && h('span', { className: 'badge year' }, q.year),
       h('span', { className: 'muted' }, [q.chapter, q.topic].filter(Boolean).join(' · '))),
     rich(q.text),
-    q.image && (q.showImage || teacher()) && h('img', { className: 'photo', src: q.image, alt: 'Question diagram' }),
+    diagram(q),
+    q.image && (q.showImage || teacher()) && h('img', { className: 'photo', src: q.image, alt: 'Original question photo' }),
     q.image && teacher() && !q.showImage && h('div', { className: 'muted' }, 'Photo is hidden from students.'),
     opts,
     h('div', { className: 'row' },
       h('button', { onclick: check }, 'Check answer'),
       (q.solution || q.answer !== null) && solBtn,
+      teacher() && unverified && h('button', { className: 'ghost', onclick: async () => { if (confirm('Have you compared the question, options, answer and year with the official paper?')) { data.questions.find(x => x.id === q.id).verified = true; await save(); render(); } } }, 'Mark verified'),
       teacher() && h('button', { className: 'ghost', onclick: () => openDraft({ ...q, confirmed: q.answer !== null }) }, 'Edit'),
       teacher() && h('button', { className: 'danger', onclick: async () => { if (confirm('Delete this question?')) { data.questions = data.questions.filter(x => x.id !== q.id); await save(); render(); } } }, 'Delete'),
       teacher() && q.answer === null && h('span', { className: 'warn' }, 'Answer not set')),
@@ -316,7 +344,7 @@ function questionCard(q) {
 
 const blank = (bank, exam = '') => ({
   id: store.uid(), bank, exam, chapter: '', topic: '', year: '',
-  text: '', options: ['', '', '', ''], answer: null, solution: '', confirmed: false, image: '', showImage: false,
+  text: '', options: ['', '', '', ''], answer: null, solution: '', confirmed: false, image: '', showImage: false, figure: '', figureImg: '', verified: false,
 });
 
 async function openDraft(d) {
@@ -335,7 +363,7 @@ function select(label, values, fObj, key) {
 function pyqExamView(examType) {
   const isAdv = examType === 'advanced';
   const f = filters[examType];
-  const all = shown().questions.filter(q => q.bank === 'pyq' && (q.exam || 'main') === examType);
+  const all = shown().questions.filter(q => q.bank === 'pyq' && (q.exam || 'main') === examType && (teacher() || q.verified));
 
   const bar = h('div', { className: 'grid' },
     select('Year', uniq(all.map(q => q.year)).reverse(), f, 'year'),
@@ -355,14 +383,42 @@ function pyqExamView(examType) {
         h('h1', {}, isAdv ? 'JEE Advanced PYQs (2020–2026)' : 'JEE Main PYQs (2020–2026)'),
         h('p', { className: 'muted', style: 'margin:0' }, `Showing ${list.length} of ${all.length} ${isAdv ? 'JEE Advanced' : 'JEE Main'} questions`)),
       teacher() && h('button', { className: 'ghost', onclick: () => openDraft(blank('pyq', examType)) }, `+ Add ${isAdv ? 'JEE Adv' : 'JEE Main'} PYQ`)),
+    teacher() && importCard(examType),
     h('div', { className: 'card' }, bar),
     ...list.map(questionCard),
-    !list.length && h('p', { className: 'muted' }, 'No questions match the selected filters.'),
+    !list.length && h('p', { className: 'muted' }, all.length ? 'No questions match the selected filters.' : 'No verified previous year questions yet.'),
   ];
 }
 
+let importYear = '2025';
+function importCard(exam) {
+  const years = h('select', { onchange: e => (importYear = e.target.value) }, [2026, 2025, 2024, 2023, 2022, 2021, 2020].map(y => h('option', { value: String(y) }, String(y))));
+  years.value = importYear;
+  return h('div', { className: 'card' },
+    h('h3', {}, 'Import from a real paper'),
+    h('p', { className: 'muted' }, 'Take a screenshot or photo of each page of the official paper. Every four-option question is read and its diagram cut out. Answers stay unset until you add them from the official key.'),
+    h('p', { className: 'muted' }, 'Official papers: ',
+      h('a', { href: 'https://jeeadv.ac.in', target: '_blank', rel: 'noopener' }, 'jeeadv.ac.in'), ' (Advanced), ',
+      h('a', { href: 'https://jeemain.nta.nic.in', target: '_blank', rel: 'noopener' }, 'jeemain.nta.nic.in'), ' (Main)'),
+    h('label', {}, 'Year of the paper', years),
+    h('div', { className: 'row' }, pickFile('image/*', f => importPage(f, exam), 'Choose a page photo')));
+}
+const importPage = (file, exam) => run(async () => {
+  const page = await readImage(file, 2400);
+  toast('Reading the page. This can take a minute…');
+  const r = await ai.readPaper(settings, page);
+  const found = Array.isArray(r.questions) ? r.questions : [];
+  for (const x of found) {
+    const q = { ...blank('pyq', exam), year: importYear, text: x.text, options: x.options, chapter: x.chapter || 'Unsorted', topic: x.topic };
+    if (x.hasDiagram) q.figureImg = await cropImage(page, x.diagramBox);
+    data.questions.push(...store.clean({ theory: [], questions: [q] }).questions);
+  }
+  await save();
+  toast(`Imported ${found.length} question(s). Check each one, set the answer, then Mark verified. ${r.skipped || ''}`);
+});
+
 function generatedView() {
-  const all = shown().questions.filter(q => q.bank === 'generated');
+  const all = shown().questions.filter(q => q.bank === 'generated' || (!teacher() && !q.verified));
   return [
     h('div', { className: 'page-head' },
       h('div', {},
@@ -377,6 +433,15 @@ function generatedView() {
 }
 
 // ---------- question editor ----------
+async function readInto(base, image) {
+  const r = await ai.readQuestion(settings, image);
+  const next = fromAI(r, { ...base, image });
+  next.figure = '';
+  next.figureImg = r.hasDiagram ? await cropImage(image, r.diagramBox) : '';
+  if (r.hasDiagram && !next.figureImg) next.warnings = `The diagram could not be cut out. Upload it under Diagram, or show the photo to students. ${next.warnings}`;
+  return next;
+}
+
 const fromAI = (r, base) => ({
   ...base,
   text: String(r.text || ''),
@@ -392,30 +457,6 @@ const fromAI = (r, base) => ({
   confirmed: false,
 });
 
-const SYMBOLS = [
-  ['vec', '$\\vec{}$'], ['frac', '$\\frac{}{}$'], ['√', '$\\sqrt{}$'],
-  ['θ', '$\\theta$'], ['τ', '$\\tau$'], ['ω', '$\\omega$'], ['Δ', '$\\Delta$'],
-  ['π', '$\\pi$'], ['×', '$\\times$'], ['·', '$\\cdot$'], ['²', '$^2$'], ['₀', '$_0$'],
-];
-
-function mathBar(getEl, onUpdate) {
-  return h('div', { className: 'chips', style: 'margin:6px 0' },
-    SYMBOLS.map(([label, snippet]) => h('button', {
-      type: 'button',
-      className: 'chip',
-      title: 'Insert ' + snippet,
-      onclick: () => {
-        const el = getEl();
-        if (!el) return;
-        const s = el.selectionStart ?? el.value.length;
-        const e = el.selectionEnd ?? el.value.length;
-        el.value = el.value.slice(0, s) + snippet + el.value.slice(e);
-        el.focus();
-        onUpdate(el.value);
-      },
-    }, label)));
-}
-
 function editor() {
   const d = draft;
   const preview = h('div', { className: 'card' });
@@ -429,7 +470,6 @@ function editor() {
   paint();
 
   const qField = field('Question (use $...$ for math symbols)', d.text, set('text', true), 'textarea', { rows: 4 });
-  const qInput = qField.querySelector('textarea');
 
   const saveQ = async () => {
     if (!d.text.trim() || d.options.some(o => !o.trim())) return toast('Fill in the question and all four options.');
@@ -446,8 +486,8 @@ function editor() {
   const similar = () => run(async () => {
     if (!d.text.trim()) throw new Error('Add the question text first.');
     const r = await ai.similarQuestion(settings, d, d.image);
-    draft = { ...fromAI(r, { ...d, id: store.uid(), bank: 'generated', exam: '' }), image: r.hasDiagram ? d.image : '', showImage: false, previous: { ...d, previous: undefined } };
-    if (draft.image) draft.warnings = `Check that the diagram still matches the new question. ${draft.warnings}`;
+    draft = { ...fromAI(r, { ...d, id: store.uid(), bank: 'generated', exam: '', year: '', verified: false }), image: r.hasDiagram ? d.image : '', figure: r.hasDiagram ? d.figure : '', figureImg: r.hasDiagram ? d.figureImg : '', showImage: false, previous: { ...d, previous: undefined } };
+    if (draft.image || draft.figure || draft.figureImg) draft.warnings = `Check that the diagram still matches the new question. ${draft.warnings}`;
     await saveDraft();
   });
 
@@ -472,10 +512,11 @@ function editor() {
     d.image && h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: d.showImage, onchange: e => { d.showImage = e.target.checked; saveDraft(); } }), 'Show this photo to students'),
     h('div', { className: 'row' },
       pickFile('image/*', f => run(async () => { d.image = await readImage(f); await saveDraft(); }), d.image ? 'Replace photo' : 'Attach photo'),
-      d.image && h('button', { className: 'ghost', onclick: () => run(async () => { Object.assign(draft, fromAI(await ai.readQuestion(settings, d.image), d)); await saveDraft(); }) }, 'Read photo again')),
-    mathBar(() => qInput, set('text', true)),
+      d.image && h('button', { className: 'ghost', onclick: () => run(async () => { draft = await readInto(d, d.image); await saveDraft(); }) }, 'Read photo again')),
     qField,
     d.options.map((o, i) => field('Option ' + L[i], o, v => { d.options[i] = v; unconfirm(); paint(); })),
+    diagram(d),
+    diagramPicker(d, () => { saveDraft(); render(); }),
     preview,
     h('div', { className: 'grid' },
       h('label', {}, 'Save in', bank),
@@ -483,6 +524,7 @@ function editor() {
       field('Chapter', d.chapter, set('chapter')),
       field('Topic', d.topic, set('topic')),
       field('Year (PYQ)', d.year, set('year'))),
+    d.bank === 'pyq' && h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: !!d.verified, onchange: e => { d.verified = e.target.checked; saveDraft(); } }), 'I checked this against the official paper (students see it in PYQs)'),
     field('Step-by-step Solution', d.solution || '', v => { d.solution = v; saveDraft(); }, 'textarea', { rows: 3 }),
     d.suggestion && h('div', { className: 'muted' }, rich(`AI suggests ${L[d.suggestion.answer]} (please verify). ${d.suggestion.reason}`)),
     h('label', {}, 'Correct answer', answer),
@@ -502,7 +544,7 @@ async function photoIn(file) {
     await saveDraft();
     if (!settings.key) throw new Error('Photo attached. Add a Gemini AI key in Settings to auto-read it, or type the question.');
     toast('Reading the photo…');
-    Object.assign(draft, fromAI(await ai.readQuestion(settings, draft.image), draft));
+    draft = await readInto(draft, draft.image);
     await saveDraft();
   });
 }
@@ -518,7 +560,7 @@ function actionCard(a) {
   } else if (a.type === 'update_theory' && old) {
     label = `Update sheet: ${old.title}`;
     body = `NEW:\n${a.body || old.body}\n\nBEFORE:\n${old.body}`;
-    apply = () => Object.assign(old, { title: String(a.title || old.title), body: String(a.body || old.body) });
+    apply = () => Object.assign(old, { title: String(a.title || old.title), body: String(a.body || old.body), figure: FIGURES[a.figure] ? a.figure : old.figure });
   } else if (a.type === 'delete_theory' && old) {
     label = `Delete sheet: ${old.title}`;
     body = old.body;
@@ -537,6 +579,7 @@ function actionCard(a) {
   return h('div', { className: 'card' },
     h('h3', {}, label),
     a.image && h('img', { className: 'photo', src: a.image, alt: 'Question picture', style: 'max-height:220px' }),
+    diagram(a),
     rich(body || ''),
     a.done
       ? h('div', { className: 'muted' }, a.done)
@@ -567,10 +610,10 @@ async function send(text) {
 
   await run(async () => {
     const context = {
-      theory: data.theory.map(t => ({ id: t.id, cls: t.cls, chapter: t.chapter, title: t.title, body: settings.key ? t.body.slice(0, 120) : t.body })),
+      theory: data.theory.map(t => ({ id: t.id, cls: t.cls, chapter: t.chapter, title: t.title, body: t.body })),
       questions: data.questions.map(q => ({ id: q.id, bank: q.bank, exam: q.exam, chapter: q.chapter, topic: q.topic, year: q.year, text: q.text.slice(0, 180) })),
     };
-    const r = await ai.chat(settings, cleanText || 'Solve or explain the physics problem in this image.', context, history, imgToSend);
+    const r = await ai.chat(settings, cleanText || 'Solve or explain the physics problem in this image.', context, history, imgToSend, FIGURES);
     const actions = (Array.isArray(r.actions) ? r.actions : []).map(a => {
       if (a.type === 'add_question' && imgToSend && !a.image) {
         return { ...a, image: imgToSend, showImage: true };
@@ -691,6 +734,19 @@ function settingsView() {
 
 // ---------- start ----------
 function render() {
+  // Typing in a search box redraws the page, so put the cursor back afterwards.
+  const act = document.activeElement;
+  const hint = act?.type === 'search' && act.placeholder;
+  const pos = hint && act.selectionStart;
+  draw();
+  if (hint) {
+    const next = view.querySelector(`input[placeholder="${hint}"]`);
+    next?.focus();
+    next?.setSelectionRange(pos, pos);
+  }
+}
+
+function draw() {
   header();
   if (!teacher() && !studentGuest) {
     view.replaceChildren(...authView().filter(Boolean));
@@ -712,8 +768,8 @@ async function start() {
   settings = (await store.get('settings')) || {};
   applyTheme();
   session = await store.getSession();
-  const local = await store.get('data');
-  const empty = { version: 2, updatedAt: 0, profile: { name: 'Physics Classroom', subtitle: 'JEE Main & Advanced', email: '', photo: '' }, theory: [], questions: [] };
+  const local = store.upgrade((await store.get('data')), pub);
+  const empty = { version: 3, updatedAt: 0, profile: { name: 'Physics Classroom', subtitle: 'JEE Main & Advanced', email: '', photo: '' }, theory: [], questions: [] };
   if (local && (!pub || local.updatedAt > pub.updatedAt)) data = store.clean(local);
   else {
     if (local && pub && local.updatedAt < pub.updatedAt) await store.set('backup', local);
@@ -722,6 +778,7 @@ async function start() {
   live = pub || empty;
   draft = await store.get('draft');
   messages = (await store.get('chatHistory')) || [];
+  initKeyboard();
   addEventListener('hashchange', render);
   render();
 }

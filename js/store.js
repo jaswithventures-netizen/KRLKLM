@@ -28,13 +28,26 @@ export const uid = () => Date.now().toString(36) + Math.random().toString(36).sl
 const str = v => (typeof v === 'string' ? v : v == null ? '' : String(v));
 const img = v => (/^data:image\/(png|jpe?g|webp|gif);base64,/.test(str(v)) ? v : '');
 
+const fig = v => (/^[a-z0-9-]+$/.test(str(v)) ? v : '');
+
+// Older copies saved in the browser have no diagrams yet: take them from the published file.
+export function upgrade(local, pub) {
+  if (!local || !pub) return local;
+  for (const k of ['theory', 'questions']) {
+    for (const item of local[k] || []) {
+      if (item.figure === undefined) item.figure = pub[k].find(p => p.id === item.id)?.figure || '';
+    }
+  }
+  return local;
+}
+
 // Cleans anything loaded from a file so a bad file cannot break the site.
 export function clean(d) {
   if (!d || !Array.isArray(d.theory) || !Array.isArray(d.questions)) {
     throw new Error('This is not a classroom content file.');
   }
   return {
-    version: 2,
+    version: 3,
     updatedAt: Number(d.updatedAt) || 0,
     profile: {
       name: str(d.profile?.name),
@@ -48,6 +61,8 @@ export function clean(d) {
       chapter: str(t.chapter),
       title: str(t.title),
       body: str(t.body),
+      figure: fig(t.figure),
+      figureImg: img(t.figureImg),
     })),
     questions: d.questions.map(q => ({
       id: str(q.id) || uid(),
@@ -62,6 +77,9 @@ export function clean(d) {
       solution: str(q.solution),
       image: img(q.image),
       showImage: !!q.showImage,
+      figure: fig(q.figure),
+      figureImg: img(q.figureImg),
+      verified: !!q.verified,
     })),
   };
 }
