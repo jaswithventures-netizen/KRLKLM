@@ -3,6 +3,7 @@ import * as ai from './ai.js';
 import { h, rich, toast, field, pickFile, readImage, cropImage } from './ui.js';
 import { FIGURES } from './figures.js';
 import { initKeyboard } from './keyboard.js';
+import { initZoom, cropDialog } from './viewer.js';
 
 const view = document.getElementById('view');
 const headerEl = document.getElementById('app-header');
@@ -438,7 +439,8 @@ async function readInto(base, image) {
   const next = fromAI(r, { ...base, image });
   next.figure = '';
   next.figureImg = r.hasDiagram ? await cropImage(image, r.diagramBox) : '';
-  if (r.hasDiagram && !next.figureImg) next.warnings = `The diagram could not be cut out. Upload it under Diagram, or show the photo to students. ${next.warnings}`;
+  next.showImage = !!r.hasDiagram && !next.figureImg;
+  if (next.showImage) next.warnings = `The diagram could not be cut out, so the whole photo will be shown to students. Use "Crop diagram from photo" if it shows a marked answer. ${next.warnings}`;
   return next;
 }
 
@@ -512,6 +514,7 @@ function editor() {
     d.image && h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: d.showImage, onchange: e => { d.showImage = e.target.checked; saveDraft(); } }), 'Show this photo to students'),
     h('div', { className: 'row' },
       pickFile('image/*', f => run(async () => { d.image = await readImage(f); await saveDraft(); }), d.image ? 'Replace photo' : 'Attach photo'),
+      d.image && h('button', { className: 'ghost', onclick: () => cropDialog(d.image, async url => { d.figureImg = url; d.figure = ''; d.showImage = false; await saveDraft(); render(); }) }, '✂ Crop diagram from photo'),
       d.image && h('button', { className: 'ghost', onclick: () => run(async () => { draft = await readInto(d, d.image); await saveDraft(); }) }, 'Read photo again')),
     qField,
     d.options.map((o, i) => field('Option ' + L[i], o, v => { d.options[i] = v; unconfirm(); paint(); })),
@@ -614,12 +617,17 @@ async function send(text) {
       questions: data.questions.map(q => ({ id: q.id, bank: q.bank, exam: q.exam, chapter: q.chapter, topic: q.topic, year: q.year, text: q.text.slice(0, 180) })),
     };
     const r = await ai.chat(settings, cleanText || 'Solve or explain the physics problem in this image.', context, history, imgToSend, FIGURES);
-    const actions = (Array.isArray(r.actions) ? r.actions : []).map(a => {
-      if (a.type === 'add_question' && imgToSend && !a.image) {
-        return { ...a, image: imgToSend, showImage: true };
+    const actions = await Promise.all((Array.isArray(r.actions) ? r.actions : []).map(async a => {
+      if (a.type !== 'add_question') return a;
+      // Questions never get a stock diagram: only the one in the teacher's own picture.
+      const q = { ...a, figure: '', figureImg: '', image: '', showImage: false };
+      if (imgToSend) {
+        q.image = imgToSend;
+        if (a.hasDiagram) q.figureImg = await cropImage(imgToSend, a.diagramBox);
+        q.showImage = !q.figureImg;
       }
-      return a;
-    });
+      return q;
+    }));
     messages.push({
       text: String(r.reply || ''),
       actions,
@@ -628,6 +636,18 @@ async function send(text) {
     });
     await saveChat();
   });
+}
+
+function sizeBar(log) {
+  const slider = (label, key, min, max, step, start, apply) => {
+    const value = settings[key] || start;
+    apply(value);
+    return h('label', {}, label, h('input', { type: 'range', min, max, step, value: String(value), oninput: e => { settings[key] = Number(e.target.value); apply(settings[key]); }, onchange: saveSettings }));
+  };
+  return h('div', { className: 'card sizebar' },
+    slider('Box height', 'chatHeight', 30, 90, 5, 60, v => (log.style.height = v + 'vh')),
+    slider('Box width', 'chatWidth', 600, 1600, 50, 950, v => (view.style.maxWidth = v + 'px')),
+    slider('Zoom', 'chatZoom', 60, 180, 10, 100, v => (log.style.zoom = v / 100)));
 }
 
 function chatView() {
@@ -682,6 +702,7 @@ function chatView() {
       }, 'Clear chat')),
     h('div', { className: 'chips' },
       quickPrompts.map(p => h('button', { className: 'chip', onclick: () => send(p) }, p))),
+    sizeBar(log),
     h('div', { className: 'chat-shell' },
       log,
       draft && editor(),
@@ -747,6 +768,7 @@ function render() {
 }
 
 function draw() {
+  view.style.maxWidth = '';
   header();
   if (!teacher() && !studentGuest) {
     view.replaceChildren(...authView().filter(Boolean));
@@ -778,7 +800,14 @@ async function start() {
   live = pub || empty;
   draft = await store.get('draft');
   messages = (await store.get('chatHistory')) || [];
+  if (!settings.photoFigureFix) {
+    const wrong = q => q && q.image && q.figure;
+    for (const q of [...data.questions, draft, ...messages.flatMap(m => m.actions || [])]) if (wrong(q)) { q.figure = ''; if (!q.figureImg) q.showImage = true; }
+    settings.photoFigureFix = true;
+    await store.set('data', data); await saveDraft(); await saveChat(); await saveSettings();
+  }
   initKeyboard();
+  initZoom();
   addEventListener('hashchange', render);
   render();
 }

@@ -138,7 +138,7 @@ Return JSON only:
     {"type":"update_theory","id":"","title":"","body":""} |
     {"type":"delete_theory","id":""} |
     {"type":"move_question","id":"","chapter":"","topic":""} |
-    {"type":"add_question","bank":"generated"|"pyq","exam":"main"|"advanced"|"","year":"","chapter":"","topic":"","text":"","options":["","","",""],"answer":0-3,"solution":"","figure":""}
+    {"type":"add_question","bank":"generated"|"pyq","exam":"main"|"advanced"|"","year":"","chapter":"","topic":"","text":"","options":["","","",""],"answer":0-3,"solution":"","hasDiagram":false,"diagramBox":null}
   ],
   "show": [ids of matching theory or questions when asked to find content]
 }
@@ -147,7 +147,8 @@ Rules:
 - Use only existing ids from the content given for update_theory, delete_theory, move_question, and show.
 - When asked to create or generate a practice question / DPP / PYQ, use "add_question" with 4 distinct options, verified answer index (0-3), and a concise step-by-step "solution".
 - Whenever the teacher asks about a topic, put the matching sheet ids in "show" so their diagrams appear.
-- "figure" is optional: one key from this diagram list, only if it matches exactly, else "". Never invent a key. ${JSON.stringify(figures)}
+- "figure" is only for theory sheets and is optional: one key from this diagram list, only if it matches exactly, else "". Never invent a key. ${JSON.stringify(figures)}
+- Never give a question a diagram from that list. If the question comes from an attached image that has a diagram or graph, set "hasDiagram" true and "diagramBox" [ymin,xmin,ymax,xmax] on a 0-1000 scale tightly around only the diagram (no options or marks).
 - Never label a question you wrote as a previous year question; use bank "generated".
 - ${MATHS}`,
     `Site content summary:\n${JSON.stringify(context)}\n\nEarlier messages:\n${JSON.stringify(history)}\n\nTeacher: ${message}`,
