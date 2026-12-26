@@ -28,6 +28,7 @@ export const uid = () => Date.now().toString(36) + Math.random().toString(36).sl
 const str = v => (typeof v === 'string' ? v : v == null ? '' : String(v));
 const img = v => (/^data:image\/(png|jpe?g|webp|gif);base64,/.test(str(v)) ? v : '');
 
+const scanPath = v => (/^pyq-\d{4}\/[a-z]\/q\d+\.png$/.test(str(v)) ? v : '');
 const fig = v => (/^[a-z0-9-]+$/.test(str(v)) ? v : '');
 
 // Older copies saved in the browser have no diagrams yet: take them from the published file.
@@ -55,6 +56,7 @@ export function clean(d) {
       email: str(d.profile?.email),
       photo: img(d.profile?.photo),
     },
+    removed: Array.isArray(d.removed) ? d.removed.map(str) : [],
     theory: d.theory.map(t => ({
       id: str(t.id) || uid(),
       cls: str(t.cls) === '12' ? '12' : '11',
@@ -80,6 +82,15 @@ export function clean(d) {
       figure: fig(q.figure),
       figureImg: img(q.figureImg),
       verified: !!q.verified,
+      // Questions cut from a PDF: the picture holds the question and its options.
+      ...(scanPath(q.scan) && {
+        scan: q.scan,
+        number: Number(q.number) || 0,
+        num: str(q.num),
+        key: Array.isArray(q.key) ? q.key.filter(i => [0, 1, 2, 3].includes(i)) : [],
+        note: str(q.note),
+        letters: !!q.letters,
+      }),
     })),
   };
 }
@@ -91,6 +102,23 @@ export async function published() {
   } catch {
     return null;
   }
+}
+
+// The question pack lives in its own file, so content.json never has to be overwritten.
+export async function pack() {
+  try {
+    const r = await fetch('pyq-2026.json', { cache: 'no-store' });
+    return r.ok ? clean({ theory: [], questions: (await r.json()).questions }).questions : [];
+  } catch {
+    return [];
+  }
+}
+
+// Adds pack questions that are not there yet. Edited and deleted ones are left alone.
+export function addPack(d, questions) {
+  const have = new Set([...d.questions.map(q => q.id), ...(d.removed || [])]);
+  d.questions.push(...structuredClone(questions.filter(q => !have.has(q.id))));
+  return d;
 }
 
 // ---------- Teacher Authentication (client-side IndexedDB) ----------

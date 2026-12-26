@@ -283,7 +283,129 @@ function theoryView() {
 }
 
 // ---------- questions ----------
+function removeQuestion(q) {
+  data.questions = data.questions.filter(x => x.id !== q.id);
+  if (q.scan) (data.removed ||= []).push(q.id);
+}
+
+const answerText = q => (q.num || (q.key?.length ? q.key : [q.answer]).map(i => (q.letters ? L[i] : i + 1)).join(', '));
+const asNumber = t => { const [a, b] = t.trim().split('/'); return b === undefined ? Number(a || NaN) : Number(a) / Number(b); };
+
+// A question shown exactly as printed: the picture, then answer buttons.
+function scanCard(q) {
+  const multi = !!q.key?.length;
+  const hasKey = !!q.num || multi || q.answer !== null;
+  const picked = new Set();
+  let typed = '';
+  const result = h('p', { role: 'status', style: 'margin:8px 0 0' });
+  const solBox = h('div', { className: 'solution-box', hidden: true },
+    h('b', { style: 'display:block;margin-bottom:4px' }, hasKey ? `Answer: ${answerText(q)}` : 'Answer not set.'),
+    q.solution && rich(q.solution));
+  const solBtn = h('button', {
+    className: 'ghost',
+    onclick: () => { solBox.hidden = !solBox.hidden; solBtn.textContent = solBox.hidden ? 'Show answer' : 'Hide answer'; },
+  }, 'Show answer');
+
+  const buttons = [0, 1, 2, 3].map(i => h('button', {
+    type: 'button', className: 'choice', 'aria-pressed': 'false',
+    onclick: () => {
+      const on = !picked.has(i);
+      if (!multi) picked.clear();
+      on ? picked.add(i) : picked.delete(i);
+      buttons.forEach((b, k) => { b.classList.remove('right', 'wrong'); b.classList.toggle('picked', picked.has(k)); b.setAttribute('aria-pressed', String(picked.has(k))); });
+      result.textContent = '';
+    },
+  }, q.letters ? `(${L[i]})` : `(${i + 1})`));
+  const input = h('input', { type: 'text', inputMode: 'decimal', className: 'numeric', placeholder: 'Type your answer', 'aria-label': 'Your answer', autocomplete: 'off', oninput: e => { typed = e.target.value; result.textContent = ''; } });
+
+  const check = () => {
+    if (!hasKey) return (result.textContent = 'The teacher has not confirmed an answer for this question yet.');
+    let ok;
+    if (q.num) {
+      if (!typed.trim()) return (result.textContent = 'Type an answer first.');
+      ok = Math.abs(asNumber(typed) - asNumber(q.num)) < 1e-6;
+    } else {
+      if (!picked.size) return (result.textContent = 'Choose an option first.');
+      const right = multi ? q.key : [q.answer];
+      ok = picked.size === right.length && right.every(i => picked.has(i));
+      picked.forEach(i => { buttons[i].classList.remove('picked'); buttons[i].classList.add(ok ? 'right' : 'wrong'); });
+    }
+    result.textContent = ok ? '✓ Correct!' : '✗ Not correct. Try again or check the answer.';
+  };
+
+  const card = h('div', { className: 'card' },
+    h('div', { className: 'row', style: 'margin-top:0;margin-bottom:8px' },
+      h('span', { className: 'badge' }, 'JEE Main'),
+      h('span', { className: 'badge year' }, q.year),
+      h('span', { className: 'muted' }, [q.chapter, q.topic, `Top 200 · Q${q.number}`].filter(Boolean).join(' · '))),
+    h('img', { className: 'figure scan', src: q.scan, alt: `Question ${q.number}: ${q.chapter}, ${q.topic}`, loading: 'lazy' }),
+    q.note && h('p', { className: 'muted' }, q.note),
+    q.num ? h('div', { className: 'row' }, input) : h('div', { className: 'row' }, buttons),
+    h('div', { className: 'row' },
+      h('button', { onclick: check }, 'Check answer'),
+      (hasKey || q.solution) && solBtn,
+      teacher() && h('button', { className: 'ghost', onclick: () => card.replaceWith(scanForm(q)) }, 'Edit'),
+      teacher() && h('button', { className: 'danger', onclick: async () => { if (confirm('Delete this question?')) { removeQuestion(q); await save(); render(); } } }, 'Delete')),
+    result,
+    solBox,
+    h('div', { className: 'muted source' }, 'Source: Eduniti Top 200 (Mohit Goenka)'));
+  return card;
+}
+
+function scanForm(q) {
+  const v = { chapter: q.chapter, topic: q.topic, solution: q.solution, answer: q.num || q.key?.length || q.answer !== null ? answerText(q) : '' };
+  const saveScan = async () => {
+    const item = data.questions.find(x => x.id === q.id);
+    const a = v.answer.trim().toUpperCase();
+    if (item.num) {
+      if (!Number.isFinite(asNumber(a))) return toast('Enter the answer as a number, for example 25 or 5/6.');
+      item.num = a;
+    } else {
+      const picks = [...new Set(a.split(/[\s,]+/).filter(Boolean).map(x => (L.includes(x) ? L.indexOf(x) : Number(x) - 1)))].sort();
+      if (picks.some(i => ![0, 1, 2, 3].includes(i))) return toast('Enter option numbers from 1 to 4, for example 2 or 1,2,4.');
+      item.key = picks.length > 1 ? picks : [];
+      item.answer = picks.length === 1 ? picks[0] : null;
+    }
+    Object.assign(item, { chapter: v.chapter.trim() || item.chapter, topic: v.topic.trim(), solution: v.solution });
+    await save(); render();
+  };
+  return h('div', { className: 'card' },
+    h('img', { className: 'figure scan', src: q.scan, alt: `Question ${q.number}` }),
+    field('Chapter', v.chapter, x => (v.chapter = x)),
+    field('Topic', v.topic, x => (v.topic = x)),
+    field('Correct answer (option number, or the value)', v.answer, x => (v.answer = x)),
+    field('Solution (optional)', v.solution, x => (v.solution = x), 'textarea', { rows: 4 }),
+    h('div', { className: 'row' },
+      h('button', { onclick: saveScan }, 'Save'),
+      h('button', { className: 'ghost', onclick: render }, 'Cancel')));
+}
+
+// Chapter folders with topic headings, in the order the questions were added.
+const openChapters = new Set();
+function chapterFolders(list, filtering) {
+  const chapters = [...new Set(list.map(q => q.chapter || 'Unsorted'))];
+  return chapters.map(ch => {
+    const items = list.filter(q => (q.chapter || 'Unsorted') === ch);
+    const open = filtering || openChapters.has(ch);
+    const body = h('div');
+    const fill = () => {
+      if (body.childElementCount) return;
+      for (const t of [...new Set(items.map(q => q.topic))]) {
+        const group = items.filter(q => q.topic === t);
+        body.append(h('h3', { className: 'topic-head' }, `${t || 'Other'} (${group.length})`), ...group.map(questionCard));
+      }
+    };
+    if (open) fill();
+    const box = h('details', { className: 'folder', open }, h('summary', {}, `📁 ${ch} (${items.length})`), body);
+    box.addEventListener('toggle', () => {
+      if (box.open) { fill(); openChapters.add(ch); } else openChapters.delete(ch);
+    });
+    return box;
+  });
+}
+
 function questionCard(q) {
+  if (q.scan) return scanCard(q);
   const unverified = q.bank === 'pyq' && !q.verified;
   let picked = null;
   let showSol = false;
@@ -337,7 +459,7 @@ function questionCard(q) {
       (q.solution || q.answer !== null) && solBtn,
       teacher() && unverified && h('button', { className: 'ghost', onclick: async () => { if (confirm('Have you compared the question, options, answer and year with the official paper?')) { data.questions.find(x => x.id === q.id).verified = true; await save(); render(); } } }, 'Mark verified'),
       teacher() && h('button', { className: 'ghost', onclick: () => openDraft({ ...q, confirmed: q.answer !== null }) }, 'Edit'),
-      teacher() && h('button', { className: 'danger', onclick: async () => { if (confirm('Delete this question?')) { data.questions = data.questions.filter(x => x.id !== q.id); await save(); render(); } } }, 'Delete'),
+      teacher() && h('button', { className: 'danger', onclick: async () => { if (confirm('Delete this question?')) { removeQuestion(q); await save(); render(); } } }, 'Delete'),
       teacher() && q.answer === null && h('span', { className: 'warn' }, 'Answer not set')),
     result,
     solBox);
@@ -369,7 +491,7 @@ function pyqExamView(examType) {
   const bar = h('div', { className: 'grid' },
     select('Year', uniq(all.map(q => q.year)).reverse(), f, 'year'),
     select('Chapter', uniq(all.map(q => q.chapter)), f, 'chapter'),
-    select('Topic', uniq(all.map(q => q.topic)), f, 'topic'),
+    select('Topic', uniq(all.filter(q => !f.chapter || q.chapter === f.chapter).map(q => q.topic)), f, 'topic'),
     field('Search', f.search, v => { f.search = v; render(); }, 'input', { type: 'search', placeholder: 'Keyword…' }));
 
   const qSearch = f.search.trim().toLowerCase();
@@ -386,7 +508,7 @@ function pyqExamView(examType) {
       teacher() && h('button', { className: 'ghost', onclick: () => openDraft(blank('pyq', examType)) }, `+ Add ${isAdv ? 'JEE Adv' : 'JEE Main'} PYQ`)),
     teacher() && importCard(examType),
     h('div', { className: 'card' }, bar),
-    ...list.map(questionCard),
+    ...chapterFolders(list, !!(f.chapter || f.topic || qSearch)),
     !list.length && h('p', { className: 'muted' }, all.length ? 'No questions match the selected filters.' : 'No verified previous year questions yet.'),
   ];
 }
@@ -590,7 +712,7 @@ function actionCard(a) {
     apply = () => (data.theory = data.theory.filter(t => t !== old));
   } else if (a.type === 'move_question' && q) {
     label = `Move question to ${a.chapter} / ${a.topic || q.topic}`;
-    body = q.text;
+    body = q.text || `${q.chapter} · ${q.topic}`;
     apply = () => Object.assign(q, { chapter: String(a.chapter || q.chapter), topic: String(a.topic || q.topic) });
   } else if (a.type === 'add_question' && a.text) {
     const bankLabel = a.bank === 'pyq' ? (a.exam === 'advanced' ? 'JEE Advanced PYQs' : 'JEE Main PYQs') : 'Generated Questions';
@@ -634,7 +756,7 @@ async function send(text) {
   await run(async () => {
     const context = {
       theory: data.theory.map(t => ({ id: t.id, cls: t.cls, chapter: t.chapter, title: t.title, body: t.body })),
-      questions: data.questions.map(q => ({ id: q.id, bank: q.bank, exam: q.exam, chapter: q.chapter, topic: q.topic, year: q.year, text: q.text.slice(0, 180) })),
+      questions: data.questions.map(q => ({ id: q.id, bank: q.bank, exam: q.exam, chapter: q.chapter, topic: q.topic, year: q.year, text: q.scan ? '(picture question)' : q.text.slice(0, 180) })),
     };
     const r = await ai.chat(settings, cleanText || 'Solve or explain the physics problem in this image.', context, history, imgToSend, FIGURES);
     const actions = await Promise.all((Array.isArray(r.actions) ? r.actions : []).map(async a => {
@@ -817,7 +939,10 @@ async function start() {
     if (local && pub && local.updatedAt < pub.updatedAt) await store.set('backup', local);
     data = structuredClone(pub || empty);
   }
-  live = pub || empty;
+  live = structuredClone(pub || empty);
+  const extra = await store.pack();
+  store.addPack(data, extra);
+  store.addPack(live, extra);
   draft = await store.get('draft');
   messages = (await store.get('chatHistory')) || [];
   if (!settings.photoFigureFix) {
