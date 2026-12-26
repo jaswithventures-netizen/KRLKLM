@@ -490,3 +490,14 @@ img.photo, img.figure, img.chat-thumb { cursor: zoom-in; }
 .mathview.tall { min-height: 180px; }
 .mathfield textarea { display: block; margin-top: 4px; resize: vertical; overflow-y: auto; }
 .mathfield [hidden] { display: none; }
+
+/* Questions shown as printed */
+img.scan { display: block; width: 100%; max-width: 560px; height: auto; max-height: none; margin: 0 auto; padding: 8px; background: #fff; border-radius: 8px; cursor: zoom-in; }
+.choice { min-width: 64px; background: transparent; color: var(--ink); border: 2px solid var(--line); }
+.choice.picked { border-color: var(--accent); background: var(--accent-soft); }
+.choice.right { border-color: var(--ok); background: var(--ok-soft); }
+.choice.wrong { border-color: var(--bad); background: var(--bad-soft); }
+input.numeric { max-width: 240px; }
+.topic-head { margin: 18px 0 8px; font-size: 1rem; color: var(--muted); }
+.source { margin-top: 10px; font-size: 0.75rem; }
+[hidden] { display: none !important; }
