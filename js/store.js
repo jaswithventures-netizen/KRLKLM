@@ -28,7 +28,7 @@ export const uid = () => Date.now().toString(36) + Math.random().toString(36).sl
 const str = v => (typeof v === 'string' ? v : v == null ? '' : String(v));
 const img = v => (/^data:image\/(png|jpe?g|webp|gif);base64,/.test(str(v)) ? v : '');
 
-const scanPath = v => (/^pyq-\d{4}\/[a-z]\/q\d+\.png$/.test(str(v)) ? v : '');
+const scanPath = v => (/^([\w-]+\/){1,2}q\d+\.png$/.test(str(v)) ? v : '');
 const fig = v => (/^[a-z0-9-]+$/.test(str(v)) ? v : '');
 
 // Older copies saved in the browser have no diagrams yet: take them from the published file.
