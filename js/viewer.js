@@ -29,7 +29,7 @@ export function initZoom() {
   });
 }
 
-export function cropDialog(src, done) {
+export function cropDialog(src, done, { hint = 'Drag a box around the diagram', whole = false } = {}) {
   const img = h('img', { src, alt: 'Photo to crop', draggable: false });
   const mark = h('div', { className: 'crop-mark', hidden: true });
   const area = h('div', { className: 'crop-area' }, img, mark);
@@ -48,13 +48,14 @@ export function cropDialog(src, done) {
   };
   area.onpointerup = area.onpointercancel = () => (start = null);
   const use = () => {
-    if (!sel || sel.w < 20 || sel.h < 20) return alert('Drag a box around the diagram first.');
+    if (!sel || sel.w < 20 || sel.h < 20) return alert(`${hint} first.`);
     const k = img.naturalWidth / img.getBoundingClientRect().width;
     const c = h('canvas', { width: Math.round(sel.w * k), height: Math.round(sel.h * k) });
     c.getContext('2d').drawImage(img, sel.x * k, sel.y * k, sel.w * k, sel.h * k, 0, 0, c.width, c.height);
     close();
     done(c.toDataURL('image/jpeg', 0.92));
   };
-  const close = overlay([h('span', {}, 'Drag a box around the diagram'), h('button', { type: 'button', onclick: use }, 'Use this crop')],
+  const close = overlay([h('span', {}, hint), h('button', { type: 'button', onclick: use }, 'Use this crop'),
+    whole && h('button', { type: 'button', onclick: () => { close(); done(src); } }, 'Use whole photo')].filter(Boolean),
     h('div', { className: 'viewer-stage' }, area));
 }

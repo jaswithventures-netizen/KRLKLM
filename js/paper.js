@@ -1,5 +1,7 @@
 // Paper Maker: ask what is needed, pick questions, preview, download as Word.
-import { h, fixMath, toast } from './ui.js';
+import { h, fixMath, toast, pickFile } from './ui.js';
+import * as store from './store.js';
+import { cropDialog } from './viewer.js';
 import { FIGURES } from './figures.js';
 import { docxBlob, toOMML } from './docx.js';
 
@@ -10,7 +12,8 @@ const typeOf = q => q.type || 'mcq';
 const ownQuestions = data => data.questions.filter(q => !q.scan && !/^pyq-(main|adv)-\d+$/.test(q.id));
 
 const setup = {
-  school: '', title: 'Physics Test', cls: '11', time: '1 hour', mode: 'random', sets: 1,
+  school: '', logo: '', wmType: 'none', wmText: '', wmImage: '', keep: true,
+  title: 'Physics Test', cls: '11', time: '1 hour', mode: 'random', sets: 1,
   count: { mcq: 0, numerical: 0, short: 0, long: 0 },
   marks: { mcq: 1, numerical: 2, short: 3, long: 5 },
   chapters: new Set(),
@@ -87,8 +90,63 @@ async function pictures(q) {
   const out = [];
   const diagram = q.figureImg || (FIGURES[q.figure] ? `figures/${q.figure}.svg` : '');
   if (diagram) out.push(await picture(diagram, 300));
-  if (q.image && q.showImage) out.push(await picture(q.image, 440));
   return out;
+}
+// A photo question whose diagram was never cut out of the photo.
+const needsCrop = q => !!(q.image && q.showImage && !q.figureImg && !FIGURES[q.figure]);
+
+// ---------- college logo and watermark ----------
+const BRAND = ['school', 'logo', 'wmType', 'wmText', 'wmImage'];
+let loaded = false;
+async function loadDefaults() {
+  if (loaded) return;
+  const saved = (await store.get('paperDefaults')) || {};
+  for (const k of BRAND) if (saved[k] !== undefined) setup[k] = saved[k];
+  loaded = true;
+}
+const saveDefaults = () => store.set('paperDefaults', Object.fromEntries(BRAND.map(k => [k, setup[k]])));
+
+async function load(src) {
+  const im = new Image();
+  im.src = src;
+  await im.decode();
+  return im;
+}
+// PNG keeps a transparent logo background.
+async function readLogo(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await load(url);
+    const s = Math.min(1, 600 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = h('canvas', { width: Math.round(im.naturalWidth * s), height: Math.round(im.naturalHeight * s) });
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL('image/png');
+  } catch {
+    throw new Error('That image format is not supported. Use JPG or PNG.');
+  } finally { URL.revokeObjectURL(url); }
+}
+
+// A faint, transparent picture the size of an A4 page, used by the preview and the Word file alike.
+async function watermark() {
+  const text = setup.wmText.trim();
+  if (!(setup.wmType === 'text' && text) && !(setup.wmType === 'image' && setup.wmImage)) return null;
+  const c = h('canvas', { width: 1190, height: 1684 });
+  const g = c.getContext('2d');
+  g.translate(595, 842);
+  g.globalAlpha = 0.12;
+  if (setup.wmType === 'text') {
+    g.rotate(-Math.PI / 4);
+    g.font = 'bold 100px Cambria, Georgia, serif';
+    g.font = `bold ${Math.min(170, Math.floor(100 * 1300 / g.measureText(text).width))}px Cambria, Georgia, serif`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(text, 0, 0);
+  } else {
+    const im = await load(setup.wmImage);
+    const s = Math.min(800 / im.naturalWidth, 800 / im.naturalHeight);
+    g.drawImage(im, -im.naturalWidth * s / 2, -im.naturalHeight * s / 2, im.naturalWidth * s, im.naturalHeight * s);
+  }
+  return { src: c.toDataURL('image/png'), width: 794, height: 1123 };
 }
 
 // ---------- the document: a list of paragraphs ----------
@@ -101,6 +159,11 @@ async function build(questions, setNo, key) {
   const text = (t, o = {}) => ({ text: t, ...o });
   const total = questions.reduce((s, q) => s + setup.marks[typeOf(q)], 0);
 
+  if (setup.logo) {
+    const im = await load(setup.logo);
+    const s = Math.min(90 / im.naturalHeight, 260 / im.naturalWidth);
+    add([{ image: { src: setup.logo, width: Math.round(im.naturalWidth * s), height: Math.round(im.naturalHeight * s) } }], { align: 'center', keepNext: true });
+  }
   if (setup.school.trim()) add([text(setup.school.trim(), { b: true, size: 16 })], { align: 'center' });
   add([text(`${setup.title.trim() || 'Physics Test'}${setup.sets > 1 ? ` (Set ${L[setNo]})` : ''}${key ? ' – Answer Key' : ''}`, { b: true, size: 14 })], { align: 'center' });
   add([text(`Class: ${setup.cls}\tTime: ${setup.time}\tMaximum marks: ${total}`)], { tabs: [['center', WIDTH / 2], ['right', WIDTH]], rule: key, after: 120 });
@@ -181,7 +244,7 @@ function download(name, blob) {
 }
 
 // ---------- page ----------
-export function paperView(data, addQuestion) {
+export function paperView(data, addQuestion, saveData) {
   const root = h('div');
   const draw = () => {
     const own = ownQuestions(data);
@@ -190,7 +253,25 @@ export function paperView(data, addQuestion) {
   };
 
   const go = next => { step = next; draw(); window.scrollTo(0, 0); };
+  const imageInput = (label, key) => h('div', {},
+    h('div', { className: 'row' },
+      pickFile('image/*', f => readLogo(f).then(u => { setup[key] = u; draw(); }).catch(e => toast(e.message)), setup[key] ? `Change ${label}` : `Add ${label}`),
+      setup[key] && h('button', { type: 'button', className: 'ghost', onclick: () => { setup[key] = ''; draw(); } }, `Remove ${label}`)),
+    setup[key] && h('img', { className: 'brand-thumb', src: setup[key], alt: label }));
   const inChapters = own => own.filter(q => setup.chapters.has(q.chapter || 'Unsorted'));
+
+  async function cropFor(q) {
+    cropDialog(q.image, async url => {
+      q.figureImg = url; q.showImage = false;
+      await saveData(); draw();
+    });
+  }
+  const cropNotice = (q, label) => h('div', { className: 'card' },
+    h('p', { className: 'warn', style: 'margin-top:0' }, `${label}: cut the diagram out of the photo. Only the diagram goes on the paper, not the whole photo.`),
+    h('img', { className: 'brand-thumb', src: q.image, alt: 'Question photo' }),
+    h('div', { className: 'row' },
+      h('button', { onclick: () => cropFor(q) }, '✂ Crop diagram'),
+      h('button', { className: 'ghost', onclick: async () => { q.showImage = false; await saveData(); draw(); } }, 'It has no diagram')));
 
   function makeSets(own) {
     const chosen = picked.map(id => own.find(q => q.id === id));
@@ -229,6 +310,7 @@ export function paperView(data, addQuestion) {
         if (setup.count[t] > have) return toast(`You asked for ${setup.count[t]} ${TYPES[t]} questions, but only ${have} are in the chosen chapters.`);
       }
       if (!Object.values(setup.count).some(Boolean)) return toast('Enter how many questions you want.');
+      if (setup.keep) saveDefaults().catch(() => toast('The defaults could not be saved on this device.'));
       if (setup.mode === 'random') { randomPick(own); makeSets(own); go('preview'); } else { picked = picked.filter(id => now.some(q => q.id === id)); go('choose'); }
     };
 
@@ -251,12 +333,23 @@ export function paperView(data, addQuestion) {
         h('div', { className: 'row' }, radio('mode', 'random', 'Pick at random'), radio('mode', 'manual', 'I will choose')),
         h('h3', {}, '4. Paper details'),
         h('div', { className: 'grid' },
-          input('School name', 'school'), input('Test title', 'title'), input('Class', 'cls'), input('Time', 'time'),
+          input('College / school name', 'school'), input('Test title', 'title'), input('Class', 'cls'), input('Time', 'time'),
           h('label', {}, 'Sets', (() => {
             const s = h('select', { onchange: e => (setup.sets = Number(e.target.value)) }, h('option', { value: 1 }, 'One paper'), h('option', { value: 2 }, 'Set A and Set B (order shuffled)'));
             s.value = setup.sets;
             return s;
           })())),
+        h('h3', {}, '5. Logo and watermark'),
+        imageInput('logo', 'logo'),
+        h('label', {}, 'Watermark', (() => {
+          const s = h('select', { onchange: e => { setup.wmType = e.target.value; draw(); } },
+            h('option', { value: 'none' }, 'No watermark'), h('option', { value: 'text' }, 'Text'), h('option', { value: 'image' }, 'Picture'));
+          s.value = setup.wmType;
+          return s;
+        })()),
+        setup.wmType === 'text' && input('Watermark text', 'wmText'),
+        setup.wmType === 'image' && imageInput('watermark picture', 'wmImage'),
+        h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: setup.keep, onchange: e => (setup.keep = e.target.checked) }), 'Save college name, logo and watermark as my default'),
         h('div', { className: 'row' }, h('button', { onclick: next }, setup.mode === 'manual' ? 'Next' : 'Next: preview')))];
   }
 
@@ -303,14 +396,18 @@ export function paperView(data, addQuestion) {
     const errors = all.flatMap((q, i) => problems(q).map(p => `Question ${i + 1} (${(q.text || '').slice(0, 40)}…): ${p}`));
     const unanswered = all.filter(q => (typeOf(q) === 'mcq' ? q.answer === null : !q.answerText)).length;
     const sheet = h('div', { className: 'sheet' }, 'Preparing preview…');
-    build(questions(showSet), showSet, showKey)
-      .then(ps => sheet.replaceChildren(...ps.map(previewParagraph)))
+    const uncropped = all.map((q, i) => ({ q, i })).filter(x => needsCrop(x.q));
+    Promise.all([build(questions(showSet), showSet, showKey), watermark()])
+      .then(([ps, mark]) => {
+        sheet.replaceChildren(...ps.map(previewParagraph));
+        sheet.style.backgroundImage = mark ? `url(${mark.src})` : '';
+      })
       .catch(() => (sheet.textContent = 'A diagram in one of these questions could not be loaded. Open that question and add the picture again.'));
 
     const save = async key => {
       try {
         for (let s = 0; s < order.length; s++) {
-          const blob = docxBlob(await build(questions(s), s, key));
+          const blob = docxBlob(await build(questions(s), s, key), { watermark: await watermark() });
           const base = (setup.title.trim() || 'Physics Test').replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'Physics Test';
           download(`${base}${setup.sets > 1 ? ` Set ${L[s]}` : ''}${key ? ' Answer Key' : ''}.docx`, blob);
         }
@@ -326,16 +423,17 @@ export function paperView(data, addQuestion) {
         order.length > 1 && order.map((_, i) => tab(`Set ${L[i]}`, showSet === i, () => (showSet = i))),
         tab('Question paper', !showKey, () => (showKey = false)),
         tab('Answer key', showKey, () => (showKey = true))),
+      ...uncropped.map(x => cropNotice(x.q, `Question ${x.i + 1}`)),
       sheet,
       h('div', { className: 'row' },
         h('button', { className: 'ghost', onclick: () => go(setup.mode === 'manual' ? 'choose' : 'ask') }, 'Back'),
         setup.mode === 'random' && h('button', { className: 'ghost', onclick: () => { randomPick(own); makeSets(own); draw(); } }, 'Pick different questions'),
-        h('button', { disabled: errors.length > 0, onclick: () => save(false) }, 'Download Word paper'),
-        h('button', { className: 'ghost', disabled: errors.length > 0, onclick: () => save(true) }, 'Download answer key')),
+        h('button', { disabled: errors.length + uncropped.length > 0, onclick: () => save(false) }, 'Download Word paper'),
+        h('button', { className: 'ghost', disabled: errors.length + uncropped.length > 0, onclick: () => save(true) }, 'Download answer key')),
       h('p', { className: 'muted' }, 'Page breaks in Word can differ slightly from this preview.'),
     ].filter(Boolean);
   }
 
-  draw();
+  loadDefaults().catch(() => {}).then(draw);
   return [root];
 }

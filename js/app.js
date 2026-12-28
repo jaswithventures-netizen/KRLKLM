@@ -681,7 +681,7 @@ function editor() {
     d.image && h('img', { className: 'photo', src: d.image, alt: 'Original photo' }),
     d.image && h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: d.showImage, onchange: e => { d.showImage = e.target.checked; saveDraft(); } }), 'Show this photo to students'),
     h('div', { className: 'row' },
-      pickFile('image/*', f => run(async () => { d.image = await readImage(f); await saveDraft(); }), d.image ? 'Replace photo' : 'Attach photo'),
+      pickFile('image/*', f => cropThen(f, 'Drag a box around the question and its diagram', async url => { d.image = url; await saveDraft(); render(); }), d.image ? 'Replace photo' : 'Attach photo'),
       d.image && h('button', { className: 'ghost', onclick: () => cropDialog(d.image, async url => { d.figureImg = url; d.figure = ''; d.showImage = false; await saveDraft(); render(); }) }, '✂ Crop diagram from photo'),
       d.image && h('button', { className: 'ghost', onclick: () => run(async () => { draft = await readInto(d, d.image); await saveDraft(); }) }, 'Read photo again')),
     h('label', {}, 'Type of question', typeSel),
@@ -709,10 +709,21 @@ function editor() {
 }
 
 // ---------- chat portal ----------
-async function photoIn(file) {
+// Every photo from the chat portal can be cropped before it is used.
+const cropThen = (file, hint, done) => run(async () => {
+  cropDialog(await readImage(file), done, { hint, whole: true });
+});
+const camera = (onfile, label) => {
+  const button = pickFile('image/*', onfile, label);
+  button.querySelector('input').setAttribute('capture', 'environment');
+  return button;
+};
+const toEditor = file => cropThen(file, 'Drag a box around the question and its diagram', photoIn);
+
+async function photoIn(photo) {
   if (draft && !confirm('Discard the unsaved question you are working on?')) return;
   await run(async () => {
-    draft = { ...blank('generated'), image: await readImage(file) };
+    draft = { ...blank('generated'), image: photo };
     await saveDraft();
     if (!settings.key) throw new Error('Photo attached. Add a Gemini AI key in Settings to auto-read it, or type the question.');
     toast('Reading the photo…');
@@ -882,8 +893,9 @@ function chatView() {
           h('button', { className: 'danger', onclick: () => { chatImage = ''; render(); } }, 'Remove image')),
         h('div', { className: 'row' },
           h('button', { onclick: () => send(input.value) }, 'Send'),
-          pickFile('image/*', f => run(async () => { chatImage = await readImage(f); }), '📎 Attach image to ask'),
-          pickFile('image/*', photoIn, '📷 Photo → Question Editor'))))
+          pickFile('image/*', f => cropThen(f, 'Drag a box around the part to ask about', url => { chatImage = url; render(); }), '📎 Attach image to ask'),
+          camera(toEditor, '📷 Take photo'),
+          pickFile('image/*', toEditor, '🖼 Photo → Question Editor'))))
   ];
 }
 
@@ -949,7 +961,7 @@ function draw() {
     'pyq-main': () => pyqExamView('main'),
     'pyq-adv': () => pyqExamView('advanced'),
     generated: generatedView,
-    ...(teacher() ? { paper: () => paperView(data, () => openDraft(blank('generated'))), chat: chatView, settings: settingsView } : {}),
+    ...(teacher() ? { paper: () => paperView(data, () => openDraft(blank('generated')), save), chat: chatView, settings: settingsView } : {}),
   };
   view.replaceChildren(...(views[r] || theoryView)().filter(Boolean));
 }
