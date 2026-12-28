@@ -82,6 +82,7 @@ export function clean(d) {
       figure: fig(q.figure),
       figureImg: img(q.figureImg),
       verified: !!q.verified,
+      ...(['numerical', 'short', 'long'].includes(q.type) && { type: q.type, answerText: str(q.answerText) }),
       // Questions cut from a PDF: the picture holds the question and its options.
       ...(scanPath(q.scan) && {
         scan: q.scan,

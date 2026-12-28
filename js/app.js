@@ -2,6 +2,7 @@ import * as store from './store.js';
 import * as ai from './ai.js';
 import { h, rich, toast, field, pickFile, readImage, cropImage } from './ui.js';
 import { FIGURES } from './figures.js';
+import { paperView, TYPES } from './paper.js';
 import { initKeyboard } from './keyboard.js';
 import { initZoom, cropDialog } from './viewer.js';
 
@@ -84,7 +85,7 @@ function header() {
     ['pyq-main', 'JEE Main PYQs'],
     ['pyq-adv', 'JEE Advanced PYQs'],
     ['generated', 'Generated Questions'],
-    ...(teacher() ? [['chat', 'Chat Portal'], ['settings', 'Settings']] : []),
+    ...(teacher() ? [['paper', 'Paper Maker'], ['chat', 'Chat Portal'], ['settings', 'Settings']] : []),
   ];
   document.getElementById('nav').replaceChildren(
     ...tabs.map(([id, t]) => h('a', { href: '#/' + id, className: route() === id ? 'on' : '' }, t))
@@ -404,8 +405,27 @@ function chapterFolders(list, filtering) {
   });
 }
 
+function writtenCard(q) {
+  const box = h('div', { className: 'solution-box', hidden: true },
+    h('b', { style: 'display:block' }, 'Answer:'), rich(q.answerText || 'No answer added yet.'),
+    q.solution && rich(q.solution));
+  return h('div', { className: 'card' },
+    h('div', { className: 'row', style: 'margin-top:0;margin-bottom:8px' },
+      h('span', { className: 'badge' }, TYPES[q.type]),
+      h('span', { className: 'muted' }, [q.chapter, q.topic].filter(Boolean).join(' · '))),
+    rich(q.text),
+    diagram(q),
+    q.image && (q.showImage || teacher()) && h('img', { className: 'photo', src: q.image, alt: 'Original question photo' }),
+    h('div', { className: 'row' },
+      h('button', { className: 'ghost', onclick: () => (box.hidden = !box.hidden) }, 'Show / hide answer'),
+      teacher() && h('button', { className: 'ghost', onclick: () => openDraft({ ...q, confirmed: !!q.answerText }) }, 'Edit'),
+      teacher() && h('button', { className: 'danger', onclick: async () => { if (confirm('Delete this question?')) { removeQuestion(q); await save(); render(); } } }, 'Delete')),
+    box);
+}
+
 function questionCard(q) {
   if (q.scan) return scanCard(q);
+  if (q.type) return writtenCard(q);
   const unverified = q.bank === 'pyq' && !q.verified;
   let picked = null;
   let showSol = false;
@@ -617,10 +637,11 @@ function editor() {
   const qField = mathField('Question', d.text, set('text', true));
 
   const saveQ = async () => {
-    if (!d.text.trim() || d.options.some(o => !o.trim())) return toast('Fill in the question and all four options.');
+    if (!d.text.trim()) return toast('Type the question.');
+    if (!d.type && d.options.some(o => !o.trim())) return toast('Fill in all four options.');
     if (!d.chapter.trim()) return toast('Enter a chapter so the question goes in the right folder.');
-    if (d.answer !== null && !d.confirmed) return toast('Tick the box to confirm the answer, or choose "Not set yet".');
-    const q = store.clean({ theory: [], questions: [{ ...d, chapter: d.chapter.trim(), answer: d.confirmed ? d.answer : null }] }).questions[0];
+    if (!d.type && d.answer !== null && !d.confirmed) return toast('Tick the box to confirm the answer, or choose "Not set yet".');
+    const q = store.clean({ theory: [], questions: [{ ...d, chapter: d.chapter.trim(), answer: !d.type && d.confirmed ? d.answer : null, options: d.type ? ['', '', '', ''] : d.options }] }).questions[0];
     const i = data.questions.findIndex(x => x.id === q.id);
     i < 0 ? data.questions.push(q) : (data.questions[i] = q);
     await save(); draft = null; await saveDraft();
@@ -639,6 +660,10 @@ function editor() {
   const answer = h('select', { onchange: e => { d.answer = e.target.value === '' ? null : Number(e.target.value); unconfirm(); saveDraft(); } },
     h('option', { value: '' }, 'Not set yet'), [...L].map((l, i) => h('option', { value: i }, l)));
   answer.value = d.answer ?? '';
+
+  const typeSel = h('select', { onchange: e => { d.type = e.target.value; saveDraft(); render(); } },
+    Object.entries(TYPES).map(([k, v]) => h('option', { value: k === 'mcq' ? '' : k }, v)));
+  typeSel.value = d.type || '';
 
   const bank = h('select', { onchange: e => { d.bank = e.target.value; saveDraft(); render(); } },
     h('option', { value: 'generated' }, 'Generated Questions'),
@@ -659,8 +684,9 @@ function editor() {
       pickFile('image/*', f => run(async () => { d.image = await readImage(f); await saveDraft(); }), d.image ? 'Replace photo' : 'Attach photo'),
       d.image && h('button', { className: 'ghost', onclick: () => cropDialog(d.image, async url => { d.figureImg = url; d.figure = ''; d.showImage = false; await saveDraft(); render(); }) }, '✂ Crop diagram from photo'),
       d.image && h('button', { className: 'ghost', onclick: () => run(async () => { draft = await readInto(d, d.image); await saveDraft(); }) }, 'Read photo again')),
+    h('label', {}, 'Type of question', typeSel),
     qField,
-    d.options.map((o, i) => mathField('Option ' + L[i], o, v => { d.options[i] = v; unconfirm(); saveDraft(); })),
+    !d.type && d.options.map((o, i) => mathField('Option ' + L[i], o, v => { d.options[i] = v; unconfirm(); saveDraft(); })),
     diagram(d),
     diagramPicker(d, () => { saveDraft(); render(); }),
     h('div', { className: 'grid' },
@@ -671,9 +697,10 @@ function editor() {
       field('Year (PYQ)', d.year, set('year'))),
     d.bank === 'pyq' && h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: !!d.verified, onchange: e => { d.verified = e.target.checked; saveDraft(); } }), 'I checked this against the official paper (students see it in PYQs)'),
     mathField('Step-by-step solution', d.solution, set('solution'), true),
-    d.suggestion && h('div', { className: 'muted' }, `AI suggests ${L[d.suggestion.answer]}. Please check it yourself, because it can be wrong.`),
-    h('label', {}, 'Correct answer', answer),
-    h('label', { className: 'inline' }, confirmBox, 'I have checked this answer myself'),
+    d.type && mathField('Answer (printed in the answer key)', d.answerText, set('answerText'), true),
+    !d.type && d.suggestion && h('div', { className: 'muted' }, `AI suggests ${L[d.suggestion.answer]}. Please check it yourself, because it can be wrong.`),
+    !d.type && h('label', {}, 'Correct answer', answer),
+    !d.type && h('label', { className: 'inline' }, confirmBox, 'I have checked this answer myself'),
     h('div', { className: 'row' },
       h('button', { onclick: saveQ }, 'Save question'),
       h('button', { className: 'ghost', onclick: similar }, 'Generate similar question'),
@@ -922,7 +949,7 @@ function draw() {
     'pyq-main': () => pyqExamView('main'),
     'pyq-adv': () => pyqExamView('advanced'),
     generated: generatedView,
-    ...(teacher() ? { chat: chatView, settings: settingsView } : {}),
+    ...(teacher() ? { paper: () => paperView(data, () => openDraft(blank('generated'))), chat: chatView, settings: settingsView } : {}),
   };
   view.replaceChildren(...(views[r] || theoryView)().filter(Boolean));
 }
