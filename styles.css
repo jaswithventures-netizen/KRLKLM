@@ -519,3 +519,7 @@ input.numeric { max-width: 240px; }
 .sheet .pp.cols > span:nth-child(3) { text-align: right; }
 .sheet .pp.cols > span:nth-child(2):not(:last-child) { text-align: center; }
 .sheet img { max-width: 100%; height: auto; }
+
+.brand-thumb { display: block; max-height: 90px; max-width: 220px; margin-top: 8px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.sheet { background-repeat: repeat-y; background-size: 100% auto; background-position: top center; }
+.sheet { min-height: min(1123px, calc((100vw - 40px) * 1.414)); }
