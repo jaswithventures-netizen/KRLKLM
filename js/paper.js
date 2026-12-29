@@ -8,6 +8,8 @@ import { docxBlob, toOMML } from './docx.js';
 export const TYPES = { mcq: 'Multiple choice', numerical: 'Numerical', short: 'Short answer', long: 'Long answer' };
 const L = 'ABCD';
 const typeOf = q => q.type || 'mcq';
+// Imported questions are listed by folder, then chapter.
+const groupOf = q => [q.folder, q.chapter].filter(Boolean).join(' / ') || 'Unsorted';
 // The questions that came with the website are not the teacher's own.
 const ownQuestions = data => data.questions.filter(q => !q.scan && !/^pyq-(main|adv)-\d+$/.test(q.id));
 
@@ -258,7 +260,7 @@ export function paperView(data, addQuestion, saveData) {
       pickFile('image/*', f => readLogo(f).then(u => { setup[key] = u; draw(); }).catch(e => toast(e.message)), setup[key] ? `Change ${label}` : `Add ${label}`),
       setup[key] && h('button', { type: 'button', className: 'ghost', onclick: () => { setup[key] = ''; draw(); } }, `Remove ${label}`)),
     setup[key] && h('img', { className: 'brand-thumb', src: setup[key], alt: label }));
-  const inChapters = own => own.filter(q => setup.chapters.has(q.chapter || 'Unsorted'));
+  const inChapters = own => own.filter(q => setup.chapters.has(groupOf(q)));
 
   async function cropFor(q) {
     cropDialog(q.image, async url => {
@@ -292,7 +294,7 @@ export function paperView(data, addQuestion, saveData) {
       h('button', { className: 'ghost', onclick: addQuestion }, '+ Add question'));
     if (!own.length) return [head, h('div', { className: 'card' }, 'You have not added any questions yet. Add some with the button above, or upload a photo in the Chat Portal.')];
 
-    const chapters = [...new Set(own.map(q => q.chapter || 'Unsorted'))].sort();
+    const chapters = [...new Set(own.map(groupOf))].sort();
     if (![...setup.chapters].some(c => chapters.includes(c))) setup.chapters = new Set(chapters);
     const pool = inChapters(own);
     const input = (label, key, extra = {}) => h('label', {}, label, h('input', { ...extra, value: setup[key], oninput: e => (setup[key] = e.target.value) }));
@@ -325,7 +327,7 @@ export function paperView(data, addQuestion, saveData) {
             return [h('span', {}, name, h('small', { className: 'muted' }, ` (${have} available)`)), number(setup.count, t, `Number of ${name}`, have), number(setup.marks, t, `Marks for ${name}`)];
           }))),
       h('div', { className: 'card' },
-        h('h3', {}, '2. Which chapters?'),
+        h('h3', {}, '2. Which folders or chapters?'),
         h('div', { className: 'row' }, chapters.map(c => h('label', { className: 'inline' },
           h('input', { type: 'checkbox', checked: setup.chapters.has(c), onchange: e => { e.target.checked ? setup.chapters.add(c) : setup.chapters.delete(c); draw(); } }), c)))),
       h('div', { className: 'card' },
@@ -371,7 +373,7 @@ export function paperView(data, addQuestion, saveData) {
             update();
           },
         });
-        const body = h('div', {}, lines(q.text).map(l => previewParagraph({ parts: l, after: 40 })), h('small', { className: 'muted' }, [q.chapter, q.topic].filter(Boolean).join(' · ')));
+        const body = h('div', {}, lines(q.text).map(l => previewParagraph({ parts: l, after: 40 })), h('small', { className: 'muted' }, [groupOf(q), q.topic].filter(Boolean).join(' · ')));
         return h('label', { className: 'pick' }, box, body);
       })));
     update();
@@ -417,6 +419,7 @@ export function paperView(data, addQuestion, saveData) {
 
     return [
       h('div', { className: 'page-head' }, h('h1', {}, 'Preview')),
+      all.some(q => q.check) && h('p', { className: 'warn' }, `${all.filter(q => q.check).length} imported question(s) have not been checked against the PDF yet.`),
       errors.length > 0 && h('div', { className: 'card' }, h('b', { className: 'warn' }, 'Fix these before downloading:'), errors.map(e => h('p', { className: 'warn' }, e))),
       unanswered > 0 && h('p', { className: 'warn' }, `${unanswered} question(s) have no answer saved, so the answer key will be incomplete.`),
       h('div', { className: 'row' },

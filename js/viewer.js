@@ -29,6 +29,17 @@ export function initZoom() {
   });
 }
 
+export function showPicture(src, alt) {
+  const big = h('img', { src, alt });
+  let zoom = 100;
+  const set = z => { zoom = Math.min(400, Math.max(50, z)); big.style.width = zoom + '%'; };
+  set(100);
+  overlay([
+    h('button', { type: 'button', onclick: () => set(zoom - 25) }, '− Zoom out'),
+    h('button', { type: 'button', onclick: () => set(zoom + 25) }, '+ Zoom in'),
+  ], h('div', { className: 'viewer-stage' }, big));
+}
+
 export function cropDialog(src, done, { hint = 'Drag a box around the diagram', whole = false } = {}) {
   const img = h('img', { src, alt: 'Photo to crop', draggable: false });
   const mark = h('div', { className: 'crop-mark', hidden: true });

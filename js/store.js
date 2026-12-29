@@ -22,6 +22,7 @@ async function tx(mode, fn) {
 
 export const get = key => tx('readonly', s => s.get(key));
 export const set = (key, value) => tx('readwrite', s => s.put(value, key));
+export const del = key => tx('readwrite', s => s.delete(key));
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
@@ -82,6 +83,9 @@ export function clean(d) {
       figure: fig(q.figure),
       figureImg: img(q.figureImg),
       verified: !!q.verified,
+      ...(str(q.folder) && { folder: str(q.folder) }),
+      ...(q.src && { src: { id: str(q.src.id), page: Number(q.src.page) || 1 } }),
+      ...(q.check && { check: true }),
       ...(['numerical', 'short', 'long'].includes(q.type) && { type: q.type, answerText: str(q.answerText) }),
       // Questions cut from a PDF: the picture holds the question and its options.
       ...(scanPath(q.scan) && {

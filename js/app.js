@@ -4,7 +4,8 @@ import { h, rich, toast, field, pickFile, readImage, cropImage } from './ui.js';
 import { FIGURES } from './figures.js';
 import { paperView, TYPES } from './paper.js';
 import { initKeyboard } from './keyboard.js';
-import { initZoom, cropDialog } from './viewer.js';
+import { initZoom, cropDialog, showPicture } from './viewer.js';
+import { importView, pageImage } from './importer.js';
 
 const view = document.getElementById('view');
 const headerEl = document.getElementById('app-header');
@@ -85,7 +86,7 @@ function header() {
     ['pyq-main', 'JEE Main PYQs'],
     ['pyq-adv', 'JEE Advanced PYQs'],
     ['generated', 'Generated Questions'],
-    ...(teacher() ? [['paper', 'Paper Maker'], ['chat', 'Chat Portal'], ['settings', 'Settings']] : []),
+    ...(teacher() ? [['import', 'PDF Import'], ['paper', 'Paper Maker'], ['chat', 'Chat Portal'], ['settings', 'Settings']] : []),
   ];
   document.getElementById('nav').replaceChildren(
     ...tabs.map(([id, t]) => h('a', { href: '#/' + id, className: route() === id ? 'on' : '' }, t))
@@ -416,11 +417,61 @@ function writtenCard(q) {
     rich(q.text),
     diagram(q),
     q.image && (q.showImage || teacher()) && h('img', { className: 'photo', src: q.image, alt: 'Original question photo' }),
+    sourceRow(q),
     h('div', { className: 'row' },
       h('button', { className: 'ghost', onclick: () => (box.hidden = !box.hidden) }, 'Show / hide answer'),
       teacher() && h('button', { className: 'ghost', onclick: () => openDraft({ ...q, confirmed: !!q.answerText }) }, 'Edit'),
       teacher() && h('button', { className: 'danger', onclick: async () => { if (confirm('Delete this question?')) { removeQuestion(q); await save(); render(); } } }, 'Delete')),
     box);
+}
+
+// Imported questions can be compared with the page they came from.
+function sourceRow(q) {
+  if (!teacher() || !(q.src || q.check)) return null;
+  return h('div', { className: 'row' },
+    q.check && h('span', { className: 'badge warnbadge' }, 'Check against PDF'),
+    q.src && h('button', { className: 'ghost', onclick: () => pageImage(q.src.id, q.src.page).then(u => showPicture(u, 'PDF page')).catch(e => toast(e.message)) }, `View PDF page ${q.src.page}`),
+    q.check && h('button', { className: 'ghost', onclick: async () => { delete data.questions.find(x => x.id === q.id).check; await save(); render(); } }, 'Mark checked'));
+}
+
+// Folders are only filled when opened, so large imports stay quick.
+const openFolders = new Set();
+function folder(key, title, fill, ...tools) {
+  const body = h('div');
+  const load = () => { if (!body.childElementCount) body.append(...fill()); };
+  if (openFolders.has(key)) load();
+  const box = h('details', { className: 'folder', open: openFolders.has(key) }, h('summary', {}, `📁 ${title}`), tools.length ? h('div', { className: 'row' }, tools) : null, body);
+  box.addEventListener('toggle', () => {
+    if (box.open) { load(); openFolders.add(key); } else openFolders.delete(key);
+  });
+  return box;
+}
+
+function namedFolders(all) {
+  return uniq(all.map(q => q.folder)).map(name => {
+    const items = all.filter(q => q.folder === name);
+    const chapters = [...new Set(items.map(q => q.chapter).filter(Boolean))];
+    return folder(name, `${name} (${items.length})`, () => [
+      ...items.filter(q => !q.chapter).map(questionCard),
+      ...chapters.map(c => {
+        const inside = items.filter(q => q.chapter === c);
+        return folder(`${name}/${c}`, `${c} (${inside.length})`, () => inside.map(questionCard));
+      }),
+    ],
+    ...(teacher() ? [
+      h('button', { className: 'ghost', onclick: async () => {
+        const next = prompt('New folder name', name)?.trim();
+        if (!next) return;
+        for (const q of data.questions) if (q.folder === name) q.folder = next;
+        await save(); render();
+      } }, 'Rename folder'),
+      h('button', { className: 'danger', onclick: async () => {
+        if (!confirm(`Delete the folder "${name}" and its ${items.length} questions?`)) return;
+        data.questions = data.questions.filter(q => q.folder !== name);
+        await save(); render();
+      } }, 'Delete folder'),
+    ] : []));
+  });
 }
 
 function questionCard(q) {
@@ -474,6 +525,7 @@ function questionCard(q) {
     q.image && (q.showImage || teacher()) && h('img', { className: 'photo', src: q.image, alt: 'Original question photo' }),
     q.image && teacher() && !q.showImage && h('div', { className: 'muted' }, 'Photo is hidden from students.'),
     opts,
+    sourceRow(q),
     h('div', { className: 'row' },
       h('button', { onclick: check }, 'Check answer'),
       (q.solution || q.answer !== null) && solBtn,
@@ -568,8 +620,9 @@ function generatedView() {
         h('h1', {}, 'Generated & Practice Questions'),
         h('p', { className: 'muted', style: 'margin:0' }, all.length ? 'Open a chapter folder to practice.' : 'No generated questions yet. Use the Chat Portal to create some!')),
       teacher() && h('button', { className: 'ghost', onclick: () => openDraft(blank('generated')) }, '+ Add question')),
-    ...uniq(all.map(q => q.chapter || 'Unsorted')).map(ch => {
-      const items = all.filter(q => (q.chapter || 'Unsorted') === ch);
+    ...namedFolders(all.filter(q => q.folder)),
+    ...uniq(all.filter(q => !q.folder).map(q => q.chapter || 'Unsorted')).map(ch => {
+      const items = all.filter(q => !q.folder && (q.chapter || 'Unsorted') === ch);
       return h('details', { className: 'folder' }, h('summary', {}, `📁 ${ch} (${items.length})`), items.map(questionCard));
     }),
   ];
@@ -961,7 +1014,7 @@ function draw() {
     'pyq-main': () => pyqExamView('main'),
     'pyq-adv': () => pyqExamView('advanced'),
     generated: generatedView,
-    ...(teacher() ? { paper: () => paperView(data, () => openDraft(blank('generated')), save), chat: chatView, settings: settingsView } : {}),
+    ...(teacher() ? { import: () => importView(data, settings, save), paper: () => paperView(data, () => openDraft(blank('generated')), save), chat: chatView, settings: settingsView } : {}),
   };
   view.replaceChildren(...(views[r] || theoryView)().filter(Boolean));
 }
