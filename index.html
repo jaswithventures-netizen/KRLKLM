@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Interactive Physics Classroom for JEE Main &amp; Advanced — theory sheets, PYQ archives, diagrams, and guided solutions.">
+<meta name="description" content="Photon — Interactive Physics Classroom for JEE Main &amp; Advanced. Theory sheets, PYQ archives, diagrams, PDF Import, Paper Maker, and Purple AI.">
 <meta name="theme-color" content="#090d1a" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
-<title>Physics Classroom — JEE Main &amp; Advanced</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='55%25' stop-color='%23a78bfa'/%3E%3Cstop offset='100%25' stop-color='%23fbbf24'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b1020'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='9.5' fill='none' stroke='url(%23g)' stroke-width='2.6' transform='rotate(-30 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='9.5' fill='none' stroke='url(%23g)' stroke-width='2.6' transform='rotate(30 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='9.5' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-opacity='.75' transform='rotate(90 32 32)'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23fbbf24'/%3E%3Ccircle cx='51' cy='21' r='2.8' fill='%2338bdf8'/%3E%3Ccircle cx='15' cy='42' r='2.4' fill='%23a78bfa'/%3E%3C/svg%3E">
+<title>Photon — JEE Main &amp; Advanced</title>
+<link rel="icon" type="image/png" href="figures/photon-logo.png">
 <script>
 (function () {
   try {
@@ -29,14 +29,41 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div id="photon-intro" class="photon-intro" role="presentation" title="Click to skip intro">
+  <div class="photon-intro-core">
+    <div class="photon-intro-ring r1" aria-hidden="true"></div>
+    <div class="photon-intro-ring r2" aria-hidden="true"></div>
+    <img class="photon-intro-logo" src="figures/photon-logo.png" alt="Photon logo">
+    <div class="photon-intro-title">PHOTON</div>
+    <div class="photon-intro-sub">JEE Main &amp; Advanced Physics</div>
+    <div class="photon-intro-bar" aria-hidden="true"><span></span></div>
+  </div>
+</div>
+<script>
+(function () {
+  var el = document.getElementById('photon-intro');
+  if (!el) return;
+  var done = false;
+  function hide() {
+    if (done) return;
+    done = true;
+    el.classList.add('is-out');
+    setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 480);
+  }
+  el.addEventListener('click', hide);
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(hide, reduce ? 450 : 1750);
+})();
+</script>
 <a class="skip-link" href="#view">Skip to content</a>
 <canvas id="physics-fx-canvas" aria-hidden="true"></canvas>
 <header id="app-header">
   <div class="header-top">
-    <a class="teacher" href="#/theory">
+    <a class="teacher photon-brand" href="#/theory">
+      <img class="photon-header-logo" src="figures/photon-logo.png" alt="Photon">
       <img id="avatar" alt="">
       <span>
-        <b id="tname">Physics Classroom</b>
+        <b id="tname">Photon</b>
         <small id="tsub">JEE Main &amp; Advanced</small>
       </span>
     </a>

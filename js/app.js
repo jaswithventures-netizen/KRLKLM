@@ -165,7 +165,10 @@ function header() {
   const p = shown().profile || {};
   const tname = document.getElementById('tname');
   const tsub = document.getElementById('tsub');
-  if (tname) tname.textContent = p.name || 'Physics Classroom';
+  if (tname) {
+    const raw = (p.name || '').trim();
+    tname.textContent = (!raw || raw === 'Physics Classroom' || raw === 'Your name') ? 'Photon' : raw;
+  }
   if (tsub) {
     tsub.textContent = teacher()
       ? `${p.subtitle || 'Teacher'} · ${session.email}`
@@ -251,7 +254,7 @@ function authView() {
     run(async () => {
       const t = await store.loginTeacher({ email: loginEmail, password: loginPass });
       session = { teacherId: t.id, email: t.email, name: t.name, role: 'teacher' };
-      if (!data.profile.name || data.profile.name === 'Physics Classroom' || data.profile.name === 'Your name') {
+      if (!data.profile.name || data.profile.name === 'Physics Classroom' || data.profile.name === 'Your name' || data.profile.name === 'Photon') {
         data.profile.name = t.name;
         data.profile.subtitle = t.subtitle;
         data.profile.email = t.email;
@@ -277,10 +280,9 @@ function authView() {
     });
   };
 
-  const heroArt = h('div', { className: 'auth-logo', 'data-physics-visual': 'atom' });
-  if (!mountVisual(heroArt, 'atom', { size: 96, force: true })) {
-    heroArt.textContent = 'Φ';
-  }
+  const heroArt = h('div', { className: 'auth-logo photon-auth-logo' },
+    h('span', { className: 'photon-hero-ring', 'aria-hidden': 'true' }),
+    h('img', { src: 'figures/photon-logo.png', alt: 'Photon logo', className: 'photon-hero-img' }));
 
   const googleNote = h('p', { className: 'muted google-setup-note', hidden: true });
   const googleSlot = h('div', { className: 'google-gis-slot' });
@@ -292,7 +294,7 @@ function authView() {
     run(async () => {
       const t = await store.loginWithGoogle(resp.credential);
       session = { teacherId: t.id, email: t.email, name: t.name, picture: t.picture || '', provider: 'google', role: 'teacher' };
-      if (!data.profile.name || data.profile.name === 'Physics Classroom' || data.profile.name === 'Your name') {
+      if (!data.profile.name || data.profile.name === 'Physics Classroom' || data.profile.name === 'Your name' || data.profile.name === 'Photon') {
         data.profile.name = t.name;
         data.profile.subtitle = t.subtitle || 'JEE Physics Teacher';
         data.profile.email = t.email;
@@ -366,7 +368,7 @@ function authView() {
     h('div', { className: 'auth-wrap' },
       h('div', { className: 'auth-hero' },
         heroArt,
-        h('h1', {}, 'Physics Classroom'),
+        h('h1', { className: 'photon-wordmark' }, 'Photon'),
         h('p', { className: 'muted' }, 'Complete JEE Main & Advanced Theory, PYQs & AI Portal')),
       h('div', { className: 'card' },
         h('div', { className: 'auth-tabs' },
@@ -1360,7 +1362,7 @@ async function start() {
   applyTheme();
   session = await store.getSession();
   const local = store.upgrade((await store.get('data')), pub);
-  const empty = { version: 3, updatedAt: 0, profile: { name: 'Physics Classroom', subtitle: 'JEE Main & Advanced', email: '', photo: '' }, theory: [], questions: [] };
+  const empty = { version: 3, updatedAt: 0, profile: { name: 'Photon', subtitle: 'JEE Main & Advanced', email: '', photo: '' }, theory: [], questions: [] };
   let cleanedLocal = null;
   if (local) {
     try { cleanedLocal = store.clean(local); } catch { cleanedLocal = null; }

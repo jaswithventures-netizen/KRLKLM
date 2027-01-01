@@ -1555,3 +1555,179 @@ nav a.purple-nav .purple-name {
   border: 1px dashed var(--line);
   width: 100%;
 }
+
+/* ---------- Photon Brand Logo & Animated Intro ---------- */
+.photon-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at center, #1b102d 0%, #07050c 58%, #000 100%);
+  cursor: pointer;
+  transition: opacity .45s ease, transform .45s ease;
+}
+.photon-intro.is-out {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+.photon-intro-core {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.photon-intro-logo {
+  position: relative;
+  z-index: 2;
+  width: 112px;
+  height: 112px;
+  border-radius: 24px;
+  object-fit: cover;
+  background: #000;
+  box-shadow: 0 0 36px rgb(216 180 254 / .55), 0 0 80px rgb(168 85 247 / .35);
+  animation: photon-pop .8s cubic-bezier(.16, 1, .3, 1) both, photon-pulse 1.5s ease-in-out .3s infinite;
+}
+.photon-intro-ring {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  width: 132px;
+  height: 132px;
+  border-radius: 32px;
+  border: 2px solid rgb(233 195 255 / .75);
+  transform: translate(-50%, -50%) scale(.75);
+  opacity: 0;
+  pointer-events: none;
+  animation: photon-shockwave 1.3s ease-out infinite;
+}
+.photon-intro-ring.r2 {
+  animation-delay: .45s;
+  border-color: rgb(192 132 252 / .55);
+}
+.photon-intro-title {
+  font-size: clamp(2rem, 6vw, 2.9rem);
+  font-weight: 900;
+  letter-spacing: .24em;
+  text-indent: .24em;
+  background: linear-gradient(90deg, #faf5ff, #e9d5ff, #d8b4fe, #f5d0fe);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 24px rgb(192 132 252 / .45);
+  animation: photon-rise .7s cubic-bezier(.16, 1, .3, 1) .15s both;
+}
+.photon-intro-sub {
+  font-size: .88rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgb(233 213 255 / .8);
+  animation: photon-rise .7s cubic-bezier(.16, 1, .3, 1) .28s both;
+}
+.photon-intro-bar {
+  width: 180px;
+  height: 3px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .12);
+  overflow: hidden;
+}
+.photon-intro-bar span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #a855f7, #f5d0fe, #c084fc);
+  transform-origin: left;
+  animation: photon-load 1.55s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.photon-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.photon-header-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #000;
+  flex: none;
+  box-shadow: 0 0 14px rgb(216 180 254 / .45);
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+.photon-brand:hover .photon-header-logo {
+  transform: scale(1.08) rotate(-2deg);
+  box-shadow: 0 0 22px rgb(216 180 254 / .75);
+}
+
+.photon-auth-logo {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+  box-shadow: none;
+}
+.photon-hero-img {
+  position: relative;
+  z-index: 1;
+  width: 88px;
+  height: 88px;
+  border-radius: 22px;
+  object-fit: cover;
+  background: #000;
+  box-shadow: 0 0 28px rgb(216 180 254 / .55), 0 0 56px rgb(168 85 247 / .3);
+  animation: photon-pulse 2.6s ease-in-out infinite;
+}
+.photon-hero-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 26px;
+  border: 1.5px dashed rgb(216 180 254 / .65);
+  animation: purple-spin 14s linear infinite;
+  pointer-events: none;
+}
+.photon-wordmark {
+  letter-spacing: .06em;
+  background: linear-gradient(90deg, #f5d0fe, #c084fc, #e9d5ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root[data-theme="light"] .photon-wordmark {
+  background: linear-gradient(90deg, #581c87, #9333ea, #6b21a8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes photon-pop {
+  0% { opacity: 0; transform: scale(.45) rotate(-8deg); filter: brightness(2.2); }
+  70% { opacity: 1; transform: scale(1.06) rotate(1deg); filter: brightness(1.3); }
+  100% { opacity: 1; transform: scale(1) rotate(0); filter: brightness(1); }
+}
+@keyframes photon-pulse {
+  0%, 100% { box-shadow: 0 0 26px rgb(216 180 254 / .5), 0 0 54px rgb(168 85 247 / .28); }
+  50% { box-shadow: 0 0 42px rgb(245 208 254 / .8), 0 0 88px rgb(192 132 252 / .48); }
+}
+@keyframes photon-shockwave {
+  0% { transform: translate(-50%, -50%) scale(.8); opacity: .85; }
+  100% { transform: translate(-50%, -50%) scale(1.85); opacity: 0; }
+}
+@keyframes photon-rise {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes photon-load {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photon-intro-logo, .photon-intro-ring, .photon-intro-title, .photon-intro-sub, .photon-intro-bar span, .photon-hero-img, .photon-hero-ring { animation: none; opacity: 1; transform: none; }
+}
