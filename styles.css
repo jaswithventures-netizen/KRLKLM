@@ -1391,3 +1391,123 @@ details.folder details.folder { margin: 8px 0 0; }
 .import-part { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
 .import-part > span { flex: 1 1 200px; }
 progress { width: 100%; height: 12px; accent-color: var(--accent); border-radius: 999px; }
+
+/* ---------- Purple Bot Launcher & Micro-Graphics ---------- */
+nav a.purple-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 30%, rgb(167 139 250 / .24), rgb(15 23 42 / .65));
+  border: 1px solid rgb(196 181 253 / .45);
+  box-shadow: 0 0 16px rgb(139 92 246 / .28);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+nav a.purple-nav:hover,
+nav a.purple-nav.on {
+  border-color: rgb(221 214 254 / .88);
+  box-shadow: 0 0 22px rgb(167 139 250 / .55), 0 0 6px rgb(255 255 255 / .35);
+  transform: translateY(-1px);
+}
+nav a.purple-nav .purple-name {
+  font-weight: 700;
+  letter-spacing: .02em;
+  background: linear-gradient(90deg, #f5f3ff, #c4b5fd, #e0e7ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root[data-theme="light"] nav a.purple-nav {
+  background: linear-gradient(135deg, #1e1b4b, #312e81);
+  border-color: rgb(167 139 250 / .65);
+}
+
+.purple-avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  flex: none;
+  background: #000;
+  animation: purple-float 3.8s ease-in-out infinite;
+}
+.purple-avatar img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+  background: #000;
+  box-shadow: 0 0 14px rgb(196 181 253 / .45);
+}
+.purple-avatar.sm { width: 32px; height: 32px; }
+.purple-avatar.md { width: 58px; height: 58px; }
+.purple-avatar.lg { width: 76px; height: 76px; }
+
+.purple-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px dashed rgb(216 180 254 / .75);
+  box-shadow: 0 0 10px rgb(167 139 250 / .45);
+  animation: purple-spin 11s linear infinite;
+  pointer-events: none;
+}
+.purple-avatar.sm .purple-ring { inset: -3px; border-width: 1px; }
+
+.purple-spark {
+  position: absolute;
+  z-index: 2;
+  color: #f5f3ff;
+  text-shadow: 0 0 8px #a78bfa, 0 0 14px #fff;
+  pointer-events: none;
+  line-height: 1;
+  animation: purple-twinkle 2.4s ease-in-out infinite;
+}
+.purple-spark.s1 { top: -3px; right: -4px; font-size: 11px; }
+.purple-spark.s2 { bottom: -2px; left: -4px; font-size: 9px; animation-delay: 1.1s; color: #c4b5fd; }
+.purple-avatar.sm .purple-spark.s1 { font-size: 8px; top: -2px; right: -3px; }
+.purple-avatar.sm .purple-spark.s2 { font-size: 7px; bottom: -2px; left: -3px; }
+
+.purple-head-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.purple-welcome {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-color: rgb(167 139 250 / .35);
+}
+.purple-sender {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.purple-msg-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #000;
+  box-shadow: 0 0 8px rgb(167 139 250 / .5);
+}
+
+@keyframes purple-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes purple-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+@keyframes purple-twinkle {
+  0%, 100% { opacity: .45; transform: scale(.85); }
+  50% { opacity: 1; transform: scale(1.22); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .purple-avatar, .purple-ring, .purple-spark { animation: none; }
+}

@@ -147,6 +147,14 @@ const route = () => {
   return raw || 'theory';
 };
 
+function purpleAvatar(cls = '') {
+  return h('span', { className: 'purple-avatar' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' },
+    h('span', { className: 'purple-ring' }),
+    h('img', { src: 'figures/purple-bot.jpg', alt: '', decoding: 'async' }),
+    h('span', { className: 'purple-spark s1' }, '✦'),
+    h('span', { className: 'purple-spark s2' }, '✧'));
+}
+
 function header() {
   if (!headerEl || !data || !live) return;
   if (!teacher() && !studentGuest) {
@@ -174,12 +182,18 @@ function header() {
     ['pyq-main', 'JEE Main PYQs'],
     ['pyq-adv', 'JEE Advanced PYQs'],
     ['generated', 'Generated Questions'],
-    ...(teacher() ? [['import', 'PDF Import'], ['paper', 'Paper Maker'], ['chat', 'Chat Portal'], ['settings', 'Settings']] : []),
+    ...(teacher() ? [['import', 'PDF Import'], ['paper', 'Paper Maker'], ['settings', 'Settings']] : []),
   ];
   const nav = document.getElementById('nav');
   if (nav) {
     nav.replaceChildren(
-      ...tabs.map(([id, t]) => h('a', { href: '#/' + id, className: route() === id ? 'on' : '' }, t))
+      ...tabs.map(([id, t]) => h('a', { href: '#/' + id, className: route() === id ? 'on' : '' }, t)),
+      ...(teacher() ? [h('a', {
+        href: '#/chat',
+        className: 'purple-nav' + (route() === 'chat' ? ' on' : ''),
+        'aria-label': 'Open Purple',
+        title: 'Open Purple',
+      }, purpleAvatar('sm'), h('span', { className: 'purple-name' }, 'Purple'))] : [])
     );
   }
 }
@@ -811,7 +825,7 @@ function generatedView() {
     h('div', { className: 'page-head' },
       h('div', {},
         h('h1', {}, 'Generated & Practice Questions'),
-        h('p', { className: 'muted', style: 'margin:0' }, all.length ? `Showing ${list.length} of ${all.length} practice questions.` : 'No generated questions yet. Use the Chat Portal to create some!')),
+        h('p', { className: 'muted', style: 'margin:0' }, all.length ? `Showing ${list.length} of ${all.length} practice questions.` : 'No generated questions yet. Open Purple to create some!')),
       teacher() && h('button', { className: 'ghost', onclick: () => openDraft(blank('generated')) }, '+ Add question')),
     all.length > 0 && h('div', { className: 'card' },
       field('Search', f.search, v => { f.search = v; render(); }, 'input', { type: 'search', placeholder: 'Search practice questions…' }),
@@ -1070,22 +1084,10 @@ async function send(text) {
   });
 }
 
-function sizeBar(log) {
-  const slider = (label, key, min, max, step, start, apply) => {
-    const value = settings[key] || start;
-    apply(value);
-    return h('label', {}, label, h('input', { type: 'range', min, max, step, value: String(value), oninput: e => { settings[key] = Number(e.target.value); apply(settings[key]); }, onchange: saveSettings }));
-  };
-  return h('div', { className: 'card sizebar' },
-    slider('Box height', 'chatHeight', 30, 90, 5, 60, v => (log.style.height = v + 'vh')),
-    slider('Box width', 'chatWidth', 600, 1600, 50, 950, v => (view.style.maxWidth = v + 'px')),
-    slider('Zoom', 'chatZoom', 60, 180, 10, 100, v => (log.style.zoom = v / 100)));
-}
-
 function chatView() {
   const input = h('textarea', {
     rows: 2,
-    placeholder: 'Ask a JEE Physics doubt, search formulas/PYQs, or request a new question… (Enter to send, Shift+Enter for new line)',
+    placeholder: 'Ask Purple a JEE Physics doubt, search formulas/PYQs, or request a new question… (Enter to send, Shift+Enter for new line)',
     onkeydown: e => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
@@ -1102,15 +1104,19 @@ function chatView() {
   ];
 
   const log = h('div', { className: 'chat-log' },
-    !messages.length && h('div', { className: 'card' },
-      h('h3', {}, 'Smart Physics Assistant'),
-      h('p', { className: 'muted', style: 'margin:0' }, settings.key
-        ? 'Connected to Gemini AI. Ask derivations, solve student doubts, generate JEE Main/Advanced questions, or update theory sheets.'
-        : 'Running in Built-in Local Mode (no API key yet). You can search all JEE formulas & PYQs, or add a Gemini API key in Settings for full AI tutoring.')),
+    !messages.length && h('div', { className: 'card purple-welcome' },
+      purpleAvatar('lg'),
+      h('div', {},
+        h('h3', { style: 'margin:0 0 4px' }, 'Purple · Physics Assistant'),
+        h('p', { className: 'muted', style: 'margin:0' }, settings.key
+          ? 'Connected to Gemini AI. Ask derivations, solve student doubts, generate JEE Main/Advanced questions, or update theory sheets.'
+          : 'Running in Built-in Local Mode (no API key yet). You can search all JEE formulas & PYQs, or add a Gemini API key in Settings for full AI tutoring.'))),
     ...messages.map(m => h('div', { style: 'display:flex;flex-direction:column' },
       h('div', { className: 'msg' + (m.me ? ' me' : '') },
         h('div', { className: 'msg-head' },
-          h('b', {}, m.me ? (session?.name || 'Teacher') : 'Physics Assistant'),
+          m.me
+            ? h('b', {}, session?.name || 'Teacher')
+            : h('b', { className: 'purple-sender' }, h('img', { src: 'figures/purple-bot.jpg', alt: '', className: 'purple-msg-icon' }), 'Purple'),
           h('span', {}, m.time || '')),
         m.image && h('img', { className: 'photo', src: m.image, alt: 'Uploaded physics image', style: 'max-height:200px' }),
         rich(m.text)),
@@ -1124,17 +1130,18 @@ function chatView() {
   setTimeout(() => { log.scrollTop = log.scrollHeight; }, 0);
 
   return [
-    h('div', { className: 'page-head' },
-      h('div', {},
-        h('h1', {}, 'AI Chat Portal'),
-        h('span', { className: 'badge' }, settings.key ? `Gemini (${settings.model || ai.DEFAULT_MODEL})` : 'Built-in Local Mode')),
+    h('div', { className: 'page-head purple-head' },
+      h('div', { className: 'purple-head-brand' },
+        purpleAvatar('md'),
+        h('div', {},
+          h('h1', { style: 'margin:0' }, 'Purple'),
+          h('span', { className: 'badge' }, settings.key ? `Gemini (${settings.model || ai.DEFAULT_MODEL})` : 'Built-in Local Mode'))),
       messages.length > 0 && h('button', {
         className: 'ghost',
         onclick: async () => { messages = []; await saveChat(); render(); },
       }, 'Clear chat')),
     h('div', { className: 'chips' },
       quickPrompts.map(p => h('button', { className: 'chip', onclick: () => send(p) }, p))),
-    sizeBar(log),
     h('div', { className: 'chat-shell' },
       log,
       draft && editor(),
