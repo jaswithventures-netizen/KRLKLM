@@ -3,11 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interactive Physics Classroom for JEE Main &amp; Advanced — theory sheets, PYQ archives, diagrams, and guided solutions.">
+<meta name="theme-color" content="#090d1a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
 <title>Physics Classroom — JEE Main &amp; Advanced</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='55%25' stop-color='%23a78bfa'/%3E%3Cstop offset='100%25' stop-color='%23fbbf24'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b1020'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='9.5' fill='none' stroke='url(%23g)' stroke-width='2.6' transform='rotate(-30 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='9.5' fill='none' stroke='url(%23g)' stroke-width='2.6' transform='rotate(30 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='9.5' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-opacity='.75' transform='rotate(90 32 32)'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23fbbf24'/%3E%3Ccircle cx='51' cy='21' r='2.8' fill='%2338bdf8'/%3E%3Ccircle cx='15' cy='42' r='2.4' fill='%23a78bfa'/%3E%3C/svg%3E">
+<script>
+(function () {
+  try {
+    var raw = localStorage.getItem('physics-classroom:settings');
+    if (raw) {
+      var s = JSON.parse(raw);
+      if (s && (s.theme === 'dark' || s.theme === 'light')) {
+        document.documentElement.setAttribute('data-theme', s.theme);
+      }
+    }
+    var fx = localStorage.getItem('physics_fx_mode');
+    if (fx === 'subtle' || fx === 'vivid' || fx === 'off') {
+      document.documentElement.setAttribute('data-fx', fx);
+    }
+  } catch (e) {}
+})();
+</script>
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skip-link" href="#view">Skip to content</a>
+<canvas id="physics-fx-canvas" aria-hidden="true"></canvas>
 <header id="app-header">
   <div class="header-top">
     <a class="teacher" href="#/theory">
@@ -18,16 +41,19 @@
       </span>
     </a>
     <div class="header-actions">
-      <button id="theme-toggle" class="ghost icon-btn" title="Toggle theme" aria-label="Toggle theme">🌓</button>
-      <button id="mode" class="ghost"></button>
+      <button id="fx-toggle" class="ghost fx-toggle" type="button" title="Toggle visual effects" aria-label="Toggle visual effects" aria-pressed="true" data-fx-toggle><span class="fx-dot" aria-hidden="true"></span><span class="fx-label">FX</span></button>
+      <button id="theme-toggle" class="ghost icon-btn" type="button" title="Toggle theme" aria-label="Toggle theme"><span aria-hidden="true">🌓</span></button>
+      <button id="mode" class="ghost" type="button"></button>
     </div>
   </div>
-  <nav id="nav"></nav>
+  <nav id="nav" aria-label="Primary"></nav>
 </header>
 <main id="view">Loading…</main>
-<div id="toast" role="status"></div>
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <script src="vendor/katex/katex.min.js"></script>
 <script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/visuals.js"></script>
+<script src="js/fx.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

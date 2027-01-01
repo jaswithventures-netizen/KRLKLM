@@ -1012,7 +1012,7 @@
    "bank": "pyq",
    "exam": "main",
    "year": "2026",
-   "chapter": "Properties of Solids",
+   "chapter": "Mechanical Properties of Solids",
    "topic": "Young's modulus",
    "text": "",
    "options": [
@@ -1032,7 +1032,7 @@
    "bank": "pyq",
    "exam": "main",
    "year": "2026",
-   "chapter": "Properties of Solids",
+   "chapter": "Mechanical Properties of Solids",
    "topic": "Young's modulus",
    "text": "",
    "options": [
@@ -1052,7 +1052,7 @@
    "bank": "pyq",
    "exam": "main",
    "year": "2026",
-   "chapter": "Properties of Solids",
+   "chapter": "Mechanical Properties of Solids",
    "topic": "Young's modulus",
    "text": "",
    "options": [
@@ -1072,7 +1072,7 @@
    "bank": "pyq",
    "exam": "main",
    "year": "2026",
-   "chapter": "Properties of Solids",
+   "chapter": "Mechanical Properties of Solids",
    "topic": "Breaking stress",
    "text": "",
    "options": [
@@ -1092,7 +1092,7 @@
    "bank": "pyq",
    "exam": "main",
    "year": "2026",
-   "chapter": "Properties of Solids",
+   "chapter": "Mechanical Properties of Solids",
    "topic": "Young's modulus",
    "text": "",
    "options": [
@@ -1112,7 +1112,7 @@
    "bank": "pyq",
    "exam": "main",
    "year": "2026",
-   "chapter": "Properties of Solids",
+   "chapter": "Mechanical Properties of Solids",
    "topic": "Young's modulus",
    "text": "",
    "options": [
@@ -1373,7 +1373,7 @@
    "bank": "pyq",
    "exam": "main",
    "year": "2026",
-   "chapter": "Thermal Properties & Heat Transfer",
+   "chapter": "Thermal Physics & Heat Transfer",
    "topic": "Calorimetry",
    "text": "",
    "options": [
@@ -1393,7 +1393,7 @@
    "bank": "pyq",
    "exam": "main",
    "year": "2026",
-   "chapter": "Thermal Properties & Heat Transfer",
+   "chapter": "Thermal Physics & Heat Transfer",
    "topic": "Thermal expansion",
    "text": "",
    "options": [
@@ -1413,7 +1413,7 @@
    "bank": "pyq",
    "exam": "main",
    "year": "2026",
-   "chapter": "Thermal Properties & Heat Transfer",
+   "chapter": "Thermal Physics & Heat Transfer",
    "topic": "Heat conduction",
    "text": "",
    "options": [
@@ -1433,7 +1433,7 @@
    "bank": "pyq",
    "exam": "main",
    "year": "2026",
-   "chapter": "Thermal Properties & Heat Transfer",
+   "chapter": "Thermal Physics & Heat Transfer",
    "topic": "Calorimetry",
    "text": "",
    "options": [
@@ -1453,7 +1453,7 @@
    "bank": "pyq",
    "exam": "main",
    "year": "2026",
-   "chapter": "Thermal Properties & Heat Transfer",
+   "chapter": "Thermal Physics & Heat Transfer",
    "topic": "Thermal expansion",
    "text": "",
    "options": [
@@ -1473,7 +1473,7 @@
    "bank": "pyq",
    "exam": "main",
    "year": "2026",
-   "chapter": "Thermal Properties & Heat Transfer",
+   "chapter": "Thermal Physics & Heat Transfer",
    "topic": "Thermal expansion",
    "text": "",
    "options": [
@@ -1493,7 +1493,7 @@
    "bank": "pyq",
    "exam": "main",
    "year": "2026",
-   "chapter": "Thermal Properties & Heat Transfer",
+   "chapter": "Thermal Physics & Heat Transfer",
    "topic": "Latent heat",
    "text": "",
    "options": [
