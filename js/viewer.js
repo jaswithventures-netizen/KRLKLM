@@ -196,11 +196,54 @@ export function initZoom() {
   });
 }
 
-export function cropDialog(src, done) {
+export function showPicture(src, alt = 'Picture') {
+  const resolved = resolveAssetUrl(src);
+  if (!resolved) return () => {};
+  let zoom = 100;
+  const big = h('img', { src: resolved, alt, draggable: false });
+  const size = h('span', { className: 'viewer-zoom-level' }, '100%');
+  const outBtn = h('button', { type: 'button', 'aria-label': 'Zoom out', onclick: () => set(zoom - ZOOM_STEP) }, '− Zoom out');
+  const resetBtn = h('button', { type: 'button', 'aria-label': 'Reset zoom', onclick: () => set(100) }, 'Reset');
+  const inBtn = h('button', { type: 'button', 'aria-label': 'Zoom in', onclick: () => set(zoom + ZOOM_STEP) }, '+ Zoom in');
+  const stage = h('div', { className: 'viewer-stage' }, big);
+  const set = z => {
+    zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
+    big.style.width = `${zoom}%`;
+    size.textContent = `${zoom}%`;
+    outBtn.disabled = zoom <= ZOOM_MIN;
+    inBtn.disabled = zoom >= ZOOM_MAX;
+  };
+  big.addEventListener('error', () => {
+    if (big.dataset.broken === '1') return;
+    big.dataset.broken = '1';
+    big.src = FALLBACK_SVG;
+    big.alt = `${alt} (unavailable)`;
+    outBtn.disabled = inBtn.disabled = resetBtn.disabled = true;
+    size.textContent = 'Unavailable';
+  });
+  big.addEventListener('dblclick', () => {
+    if (big.dataset.broken === '1') return;
+    set(zoom === 100 ? 200 : 100);
+  });
+  enableDragPan(stage, big);
+  set(100);
+  return overlay([outBtn, size, inBtn, resetBtn], stage, {
+    label: alt,
+    closeOnBackdrop: true,
+    onKey: ev => {
+      if (big.dataset.broken === '1') return;
+      if (ev.key === '+' || ev.key === '=') { ev.preventDefault(); set(zoom + ZOOM_STEP); }
+      else if (ev.key === '-' || ev.key === '_') { ev.preventDefault(); set(zoom - ZOOM_STEP); }
+      else if (ev.key === '0') { ev.preventDefault(); set(100); }
+    },
+  });
+}
+
+export function cropDialog(src, done, { hint = 'Drag a box around the diagram', whole = false } = {}) {
   const resolved = resolveAssetUrl(src);
   if (!resolved) return () => {};
 
-  const status = h('span', {}, 'Drag a box around the diagram');
+  const status = h('span', {}, hint);
   const useBtn = h('button', { type: 'button' }, 'Use this crop');
   const img = h('img', { src: resolved, alt: 'Photo to crop', draggable: false });
   const mark = h('div', { className: 'crop-mark', hidden: true });
@@ -266,7 +309,7 @@ export function cropDialog(src, done) {
       return;
     }
     if (!sel || sel.w < 20 || sel.h < 20) {
-      status.textContent = 'Drag a box around the diagram first.';
+      status.textContent = `${hint} first.`;
       return;
     }
     const r = img.getBoundingClientRect();
@@ -296,8 +339,13 @@ export function cropDialog(src, done) {
   };
   useBtn.onclick = use;
 
-  const close = overlay([status, useBtn], h('div', { className: 'viewer-stage' }, area), {
-    label: 'Crop diagram',
+  const controls = [
+    status,
+    useBtn,
+    whole && h('button', { type: 'button', onclick: () => { close(); if (typeof done === 'function') done(resolved); } }, 'Use whole photo'),
+  ].filter(Boolean);
+  const close = overlay(controls, h('div', { className: 'viewer-stage' }, area), {
+    label: hint,
   });
   return close;
 }

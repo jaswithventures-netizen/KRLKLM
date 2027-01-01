@@ -15,16 +15,10 @@ const docs = new Map();
 const persist = () => store.set('imports', imports);
 const wait = ms => new Promise(ok => setTimeout(ok, ms));
 
-// The PDF reader works from its own folder or from the main folder of the website.
 async function pdfLib() {
-  for (const dir of ['../vendor/pdfjs/', '../']) {
-    try {
-      const lib = await import(dir + 'pdf.min.mjs');
-      lib.GlobalWorkerOptions.workerSrc = new URL(dir + 'pdf.worker.min.mjs', import.meta.url).href;
-      return lib;
-    } catch { /* try the next place */ }
-  }
-  throw Object.assign(new Error('The PDF reader files (pdf.min.mjs and pdf.worker.min.mjs) are missing from the website.'), { missing: true });
+  const lib = await import('../vendor/pdfjs/pdf.min.mjs');
+  lib.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdfjs/pdf.worker.min.mjs', import.meta.url).href;
+  return lib;
 }
 async function openPdf(blob) {
   const lib = await pdfLib();
@@ -146,11 +140,8 @@ async function choose(files) {
     try {
       const doc = await openPdf(file);
       waiting.push({ file, pages: doc.numPages, folder: file.name.replace(/\.pdf$/i, '') });
-    } catch (e) {
-      console.error(e);
-      toast(e.missing ? e.message
-        : e.name === 'PasswordException' ? `${file.name} is password protected. Save a copy without the password.`
-        : `${file.name} could not be opened: ${e.message}`);
+    } catch {
+      toast(`${file.name} could not be opened. It may be damaged or password protected.`);
     }
   }
   redraw();

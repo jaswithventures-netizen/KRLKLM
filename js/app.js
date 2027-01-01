@@ -2,8 +2,10 @@ import * as store from './store.js';
 import * as ai from './ai.js';
 import { h, rich, toast, field, pickFile, readImage, cropImage } from './ui.js';
 import { FIGURES } from './figures.js';
+import { paperView, TYPES } from './paper.js';
 import { initKeyboard } from './keyboard.js';
-import { initZoom, cropDialog } from './viewer.js';
+import { initZoom, cropDialog, showPicture } from './viewer.js';
+import { importView, pageImage } from './importer.js';
 
 const view = document.getElementById('view');
 const headerEl = document.getElementById('app-header');
@@ -172,7 +174,7 @@ function header() {
     ['pyq-main', 'JEE Main PYQs'],
     ['pyq-adv', 'JEE Advanced PYQs'],
     ['generated', 'Generated Questions'],
-    ...(teacher() ? [['chat', 'Chat Portal'], ['settings', 'Settings']] : []),
+    ...(teacher() ? [['import', 'PDF Import'], ['paper', 'Paper Maker'], ['chat', 'Chat Portal'], ['settings', 'Settings']] : []),
   ];
   const nav = document.getElementById('nav');
   if (nav) {
@@ -565,8 +567,78 @@ function chapterFolders(list, filtering, scope = 'pyq') {
   });
 }
 
+function writtenCard(q) {
+  const box = h('div', { className: 'solution-box', hidden: true },
+    h('b', { style: 'display:block' }, 'Answer:'), rich(q.answerText || 'No answer added yet.'),
+    q.solution && rich(q.solution));
+  return h('div', { className: 'card q-card' },
+    h('div', { className: 'row', style: 'margin-top:0;margin-bottom:8px' },
+      h('span', { className: 'badge' }, TYPES[q.type] || q.type),
+      h('span', { className: 'muted' }, [q.chapter, q.topic].filter(Boolean).join(' · '))),
+    rich(q.text),
+    diagram(q),
+    q.image && (q.showImage || teacher()) && h('img', { className: 'photo', src: q.image, alt: 'Original question photo', onerror: onImgError }),
+    sourceRow(q),
+    h('div', { className: 'row' },
+      h('button', { className: 'ghost', onclick: () => (box.hidden = !box.hidden) }, 'Show / hide answer'),
+      bookmarkBtn(q.id),
+      teacher() && h('button', { className: 'ghost', onclick: () => openDraft({ ...q, confirmed: !!q.answerText }) }, 'Edit'),
+      teacher() && h('button', { className: 'danger', onclick: async () => { if (confirm('Delete this question?')) { removeQuestion(q); await save(); render(); } } }, 'Delete')),
+    box);
+}
+
+// Imported questions can be compared with the page they came from.
+function sourceRow(q) {
+  if (!teacher() || !(q.src || q.check)) return null;
+  return h('div', { className: 'row' },
+    q.check && h('span', { className: 'badge warnbadge' }, 'Check against PDF'),
+    q.src && h('button', { className: 'ghost', onclick: () => pageImage(q.src.id, q.src.page).then(u => showPicture(u, 'PDF page')).catch(e => toast(e.message)) }, `View PDF page ${q.src.page}`),
+    q.check && h('button', { className: 'ghost', onclick: async () => { const item = data.questions.find(x => x.id === q.id); if (item) { delete item.check; await save(); render(); } } }, 'Mark checked'));
+}
+
+// Folders are only filled when opened, so large imports stay quick.
+const openFolders = new Set();
+function folder(key, title, fill, ...tools) {
+  const body = h('div');
+  const load = () => { if (!body.childElementCount) body.append(...fill()); };
+  if (openFolders.has(key)) load();
+  const box = h('details', { className: 'folder', open: openFolders.has(key) }, h('summary', {}, `📁 ${title}`), tools.length ? h('div', { className: 'row' }, tools) : null, body);
+  box.addEventListener('toggle', () => {
+    if (box.open) { load(); openFolders.add(key); } else openFolders.delete(key);
+  });
+  return box;
+}
+
+function namedFolders(all) {
+  return uniq(all.map(q => q.folder)).map(name => {
+    const items = all.filter(q => q.folder === name);
+    const chapters = [...new Set(items.map(q => q.chapter).filter(Boolean))];
+    return folder(name, `${name} (${items.length})`, () => [
+      ...items.filter(q => !q.chapter).map(questionCard),
+      ...chapters.map(c => {
+        const inside = items.filter(q => q.chapter === c);
+        return folder(`${name}/${c}`, `${c} (${inside.length})`, () => inside.map(questionCard));
+      }),
+    ],
+    ...(teacher() ? [
+      h('button', { className: 'ghost', onclick: async () => {
+        const next = prompt('New folder name', name)?.trim();
+        if (!next) return;
+        for (const q of data.questions) if (q.folder === name) q.folder = next;
+        await save(); render();
+      } }, 'Rename folder'),
+      h('button', { className: 'danger', onclick: async () => {
+        if (!confirm(`Delete the folder "${name}" and its ${items.length} questions?`)) return;
+        data.questions = data.questions.filter(q => q.folder !== name);
+        await save(); render();
+      } }, 'Delete folder'),
+    ] : []));
+  });
+}
+
 function questionCard(q) {
   if (q.scan) return scanCard(q);
+  if (q.type) return writtenCard(q);
   const unverified = q.bank === 'pyq' && !q.verified;
   let picked = null;
   let showSol = false;
@@ -618,6 +690,7 @@ function questionCard(q) {
     q.image && (q.showImage || teacher()) && h('img', { className: 'photo', src: q.image, alt: 'Original question photo', onerror: onImgError }),
     q.image && teacher() && !q.showImage && h('div', { className: 'muted' }, 'Photo is hidden from students.'),
     opts,
+    sourceRow(q),
     h('div', { className: 'row' },
       h('button', { onclick: check }, 'Check answer'),
       (q.solution || hasAnswer) && solBtn,
@@ -745,7 +818,8 @@ function generatedView() {
       h('div', { className: 'chips', style: 'margin-top:10px;margin-bottom:0' },
         h('button', { type: 'button', className: 'chip' + (f.bookmarked ? ' active' : ''), onclick: () => { f.bookmarked = !f.bookmarked; render(); } }, '★ Bookmarked only'),
         (f.search || f.bookmarked) && h('button', { type: 'button', className: 'chip', onclick: () => { f.search = ''; f.bookmarked = false; render(); } }, 'Clear filters'))),
-    ...chapterFolders(list, !!(qSearch || f.bookmarked), 'generated'),
+    ...namedFolders(list.filter(q => q.folder)),
+    ...chapterFolders(list.filter(q => !q.folder), !!(qSearch || f.bookmarked), 'generated'),
     all.length > 0 && !list.length && h('p', { className: 'muted' }, 'No practice questions match your search or bookmark filter.'),
   ];
 }
@@ -812,10 +886,11 @@ function editor() {
   const qField = mathField('Question', d.text, set('text', true));
 
   const saveQ = async () => {
-    if (!d.text.trim() || d.options.some(o => !o.trim())) return toast('Fill in the question and all four options.');
+    if (!d.text.trim()) return toast('Type the question.');
+    if (!d.type && d.options.some(o => !o.trim())) return toast('Fill in all four options.');
     if (!d.chapter.trim()) return toast('Enter a chapter so the question goes in the right folder.');
-    if (d.answer !== null && !d.confirmed) return toast('Tick the box to confirm the answer, or choose "Not set yet".');
-    const q = store.clean({ theory: [], questions: [{ ...d, chapter: d.chapter.trim(), answer: d.confirmed ? d.answer : null }] }).questions[0];
+    if (!d.type && d.answer !== null && !d.confirmed) return toast('Tick the box to confirm the answer, or choose "Not set yet".');
+    const q = store.clean({ theory: [], questions: [{ ...d, chapter: d.chapter.trim(), answer: !d.type && d.confirmed ? d.answer : null, options: d.type ? ['', '', '', ''] : d.options }] }).questions[0];
     const i = data.questions.findIndex(x => x.id === q.id);
     i < 0 ? data.questions.push(q) : (data.questions[i] = q);
     await save(); draft = null; await saveDraft();
@@ -835,6 +910,10 @@ function editor() {
     h('option', { value: '' }, 'Not set yet'), [...L].map((l, i) => h('option', { value: i }, l)));
   answer.value = d.answer ?? '';
 
+  const typeSel = h('select', { onchange: e => { d.type = e.target.value; saveDraft(); render(); } },
+    Object.entries(TYPES).map(([k, v]) => h('option', { value: k === 'mcq' ? '' : k }, v)));
+  typeSel.value = d.type || '';
+
   const bank = h('select', { onchange: e => { d.bank = e.target.value; saveDraft(); render(); } },
     h('option', { value: 'generated' }, 'Generated Questions'),
     h('option', { value: 'pyq' }, 'Previous Year Questions (PYQ)'));
@@ -851,11 +930,12 @@ function editor() {
     d.image && h('img', { className: 'photo', src: d.image, alt: 'Original photo' }),
     d.image && h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: d.showImage, onchange: e => { d.showImage = e.target.checked; saveDraft(); } }), 'Show this photo to students'),
     h('div', { className: 'row' },
-      pickFile('image/*', f => run(async () => { d.image = await readImage(f); await saveDraft(); }), d.image ? 'Replace photo' : 'Attach photo'),
+      pickFile('image/*', f => cropThen(f, 'Drag a box around the question and its diagram', async url => { if (draft !== d) return; d.image = url; await saveDraft(); render(); }), d.image ? 'Replace photo' : 'Attach photo'),
       d.image && h('button', { className: 'ghost', onclick: () => cropDialog(d.image, async url => { if (draft !== d) return; d.figureImg = url; d.figure = ''; d.showImage = false; await saveDraft(); render(); }) }, '✂ Crop diagram from photo'),
       d.image && h('button', { className: 'ghost', onclick: () => run(async () => { draft = await readInto(d, d.image); await saveDraft(); }) }, 'Read photo again')),
+    h('label', {}, 'Type of question', typeSel),
     qField,
-    d.options.map((o, i) => mathField('Option ' + L[i], o, v => { d.options[i] = v; unconfirm(); saveDraft(); })),
+    !d.type && d.options.map((o, i) => mathField('Option ' + L[i], o, v => { d.options[i] = v; unconfirm(); saveDraft(); })),
     diagram(d),
     diagramPicker(d, () => { saveDraft(); render(); }),
     h('div', { className: 'grid' },
@@ -866,9 +946,10 @@ function editor() {
       field('Year (PYQ)', d.year, set('year'))),
     d.bank === 'pyq' && h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: !!d.verified, onchange: e => { d.verified = e.target.checked; saveDraft(); } }), 'I checked this against the official paper (students see it in PYQs)'),
     mathField('Step-by-step solution', d.solution, set('solution'), true),
-    d.suggestion && h('div', { className: 'muted' }, `AI suggests ${L[d.suggestion.answer]}. Please check it yourself, because it can be wrong.`),
-    h('label', {}, 'Correct answer', answer),
-    h('label', { className: 'inline' }, confirmBox, 'I have checked this answer myself'),
+    d.type && mathField('Answer (printed in the answer key)', d.answerText, set('answerText'), true),
+    !d.type && d.suggestion && h('div', { className: 'muted' }, `AI suggests ${L[d.suggestion.answer]}. Please check it yourself, because it can be wrong.`),
+    !d.type && h('label', {}, 'Correct answer', answer),
+    !d.type && h('label', { className: 'inline' }, confirmBox, 'I have checked this answer myself'),
     h('div', { className: 'row' },
       h('button', { onclick: saveQ }, 'Save question'),
       h('button', { className: 'ghost', onclick: similar }, 'Generate similar question'),
@@ -877,10 +958,22 @@ function editor() {
 }
 
 // ---------- chat portal ----------
-async function photoIn(file) {
+// Every photo from the chat portal can be cropped before it is used.
+const cropThen = (file, hint, done) => run(async () => {
+  cropDialog(await readImage(file), done, { hint, whole: true });
+});
+const camera = (onfile, label) => {
+  const button = pickFile('image/*', onfile, label);
+  const inp = button.querySelector('input');
+  if (inp) inp.setAttribute('capture', 'environment');
+  return button;
+};
+const toEditor = file => cropThen(file, 'Drag a box around the question and its diagram', photoIn);
+
+async function photoIn(photo) {
   if (draft && !confirm('Discard the unsaved question you are working on?')) return;
   await run(async () => {
-    draft = { ...blank('generated'), image: await readImage(file) };
+    draft = { ...blank('generated'), image: photo };
     await saveDraft();
     if (!settings.key) throw new Error('Photo attached. Add a Gemini AI key in Settings to auto-read it, or type the question.');
     toast('Reading the photo…');
@@ -1052,8 +1145,9 @@ function chatView() {
           h('button', { className: 'danger', onclick: () => { chatImage = ''; render(); } }, 'Remove image')),
         h('div', { className: 'row' },
           h('button', { onclick: () => send(input.value) }, 'Send'),
-          pickFile('image/*', f => run(async () => { chatImage = await readImage(f); }), '📎 Attach image to ask'),
-          pickFile('image/*', photoIn, '📷 Photo → Question Editor'))))
+          pickFile('image/*', f => cropThen(f, 'Drag a box around the part to ask about', url => { chatImage = url; render(); }), '📎 Attach image to ask'),
+          camera(toEditor, '📷 Take photo'),
+          pickFile('image/*', toEditor, '🖼 Photo → Question Editor'))))
   ];
 }
 
@@ -1126,7 +1220,12 @@ function draw() {
     'pyq-main': () => pyqExamView('main'),
     'pyq-adv': () => pyqExamView('advanced'),
     generated: generatedView,
-    ...(teacher() ? { chat: chatView, settings: settingsView } : {}),
+    ...(teacher() ? {
+      import: () => importView(data, settings, save),
+      paper: () => paperView(data, () => openDraft(blank('generated')), save),
+      chat: chatView,
+      settings: settingsView,
+    } : {}),
   };
   view.replaceChildren(...(views[r] || theoryView)().filter(Boolean));
 }

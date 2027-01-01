@@ -166,6 +166,8 @@ export async function set(key, value) {
   }
 }
 
+export const del = key => set(key, undefined);
+
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 const img = v => (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(str(v)) ? v : '');
@@ -234,6 +236,10 @@ export function clean(d) {
           figure: fig(q.figure),
           figureImg: img(q.figureImg),
           verified: !!q.verified,
+          ...(str(q.folder) ? { folder: str(q.folder) } : {}),
+          ...(q.src && typeof q.src === 'object' ? { src: { id: str(q.src.id), page: Number(q.src.page) || 1 } } : {}),
+          ...(q.check ? { check: true } : {}),
+          ...(['numerical', 'short', 'long'].includes(q.type) ? { type: q.type, answerText: str(q.answerText) } : {}),
           // Questions cut from a PDF: the picture holds the question and its options.
           ...(sp ? {
             scan: sp,
