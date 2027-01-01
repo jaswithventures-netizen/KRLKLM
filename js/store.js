@@ -364,6 +364,75 @@ export async function getSession() {
   return s && typeof s === 'object' && s.teacherId && s.email && s.role === 'teacher' ? s : null;
 }
 
+function decodeGoogleJwt(credential) {
+  const token = str(credential).trim();
+  const parts = token.split('.');
+  if (parts.length !== 3) throw new Error('Invalid Google sign-in token.');
+  let payload;
+  try {
+    const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+    const json = decodeURIComponent(escape(atob(b64 + pad)));
+    payload = JSON.parse(json);
+  } catch {
+    throw new Error('Could not read Google account details. Please try again.');
+  }
+  const email = str(payload?.email).trim().toLowerCase();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error('Google account did not return a valid email address.');
+  }
+  if (payload.email_verified === false) {
+    throw new Error('Your Google email address is not verified.');
+  }
+  if (payload.exp && Date.now() / 1000 > Number(payload.exp)) {
+    throw new Error('Google sign-in token expired. Please try again.');
+  }
+  return {
+    sub: str(payload.sub),
+    email,
+    name: str(payload.name).trim() || email.split('@')[0],
+    picture: /^https:\/\//i.test(str(payload.picture)) ? str(payload.picture) : '',
+  };
+}
+
+export async function loginWithGoogle(credential) {
+  const info = decodeGoogleJwt(credential);
+  const teachers = await getTeachers();
+  let teacher = teachers.find(t => str(t.email).toLowerCase() === info.email);
+  if (!teacher) {
+    teacher = {
+      id: uid(),
+      role: 'teacher',
+      provider: 'google',
+      googleSub: info.sub,
+      name: info.name,
+      email: info.email,
+      picture: info.picture,
+      subtitle: 'JEE Physics Teacher',
+      createdAt: Date.now(),
+    };
+    teachers.push(teacher);
+    await set('teachers', teachers);
+  } else {
+    teacher.name = teacher.name || info.name;
+    teacher.picture = info.picture || teacher.picture || '';
+    teacher.provider = teacher.provider || 'google';
+    teacher.googleSub = info.sub || teacher.googleSub || '';
+    await set('teachers', teachers);
+  }
+  const session = {
+    teacherId: teacher.id,
+    email: teacher.email,
+    name: teacher.name,
+    picture: teacher.picture || '',
+    provider: 'google',
+    role: 'teacher',
+  };
+  await set('session', session);
+  return teacher;
+}
+
 export async function logoutTeacher() {
+  try { globalThis.google?.accounts?.id?.disableAutoSelect?.(); } catch { /* ignore */ }
   await set('session', null);
 }

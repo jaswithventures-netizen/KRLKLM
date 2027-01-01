@@ -1511,3 +1511,47 @@ nav a.purple-nav .purple-name {
 @media (prefers-reduced-motion: reduce) {
   .purple-avatar, .purple-ring, .purple-spark { animation: none; }
 }
+
+/* ---------- Google Sign-In (Gmail) ---------- */
+.google-auth-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.google-gis-slot {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.google-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: #1f2937;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.google-btn:hover {
+  border-color: rgb(66 133 244 / .65);
+  box-shadow: 0 4px 16px rgb(66 133 244 / .2);
+  transform: translateY(-1px);
+}
+.google-setup-note {
+  font-size: .82rem;
+  line-height: 1.45;
+  text-align: center;
+  margin: 2px 0 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px dashed var(--line);
+  width: 100%;
+}

@@ -214,7 +214,34 @@ if (modeBtn) {
   };
 }
 
-// ---------- auth (Teacher Login & New Teacher Register) ----------
+// ---------- auth (Teacher Login, Google Sign-In & New Teacher Register) ----------
+// Optional: paste your Google OAuth 2.0 Web Client ID here so Google Sign-In works for everyone by default.
+// (Can also be configured in Teacher Settings -> Google Sign-In.)
+const DEFAULT_GOOGLE_CLIENT_ID = '';
+const activeGoogleClientId = () => String(settings?.googleClientId || DEFAULT_GOOGLE_CLIENT_ID || '').trim();
+let googleInitClientId = '';
+
+function googleIconSvg() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', '18');
+  svg.setAttribute('height', '18');
+  svg.setAttribute('aria-hidden', 'true');
+  const paths = [
+    ['#EA4335', 'M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z'],
+    ['#4285F4', 'M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z'],
+    ['#FBBC05', 'M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z'],
+    ['#34A853', 'M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z'],
+  ];
+  for (const [fill, d] of paths) {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('fill', fill);
+    p.setAttribute('d', d);
+    svg.appendChild(p);
+  }
+  return svg;
+}
+
 function authView() {
   let loginEmail = '', loginPass = '';
   let regName = '', regEmail = '', regSub = 'JEE Physics Teacher', regPass = '', regConfirm = '';
@@ -255,6 +282,86 @@ function authView() {
     heroArt.textContent = 'Φ';
   }
 
+  const googleNote = h('p', { className: 'muted google-setup-note', hidden: true });
+  const googleSlot = h('div', { className: 'google-gis-slot' });
+  const clientId = activeGoogleClientId();
+  const originHint = location.origin && location.origin !== 'null' ? location.origin : 'https://jaswithventures-netizen.github.io';
+
+  const onGoogleCredential = resp => {
+    if (!resp?.credential) return toast('Google sign-in was cancelled.');
+    run(async () => {
+      const t = await store.loginWithGoogle(resp.credential);
+      session = { teacherId: t.id, email: t.email, name: t.name, picture: t.picture || '', provider: 'google', role: 'teacher' };
+      if (!data.profile.name || data.profile.name === 'Physics Classroom' || data.profile.name === 'Your name') {
+        data.profile.name = t.name;
+        data.profile.subtitle = t.subtitle || 'JEE Physics Teacher';
+        data.profile.email = t.email;
+        if (!data.profile.photo && t.picture) data.profile.photo = t.picture;
+        await save();
+      }
+      toast(`Signed in with Google as ${t.email}`);
+      if (route() !== 'theory') location.hash = '#/theory';
+    });
+  };
+
+  const renderGisButton = () => {
+    if (!clientId || !window.google?.accounts?.id) return false;
+    try {
+      if (googleInitClientId !== clientId) {
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: onGoogleCredential,
+          auto_select: false,
+          cancel_on_tap_outside: true,
+        });
+        googleInitClientId = clientId;
+      }
+      googleSlot.replaceChildren();
+      window.google.accounts.id.renderButton(googleSlot, {
+        theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'filled_black' : 'outline',
+        size: 'large',
+        text: 'signin_with',
+        shape: 'pill',
+        width: Math.min(340, Math.max(220, googleSlot.clientWidth || 300)),
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const fallbackGoogleBtn = h('button', {
+    type: 'button',
+    className: 'google-btn',
+    onclick: () => {
+      if (clientId) {
+        if (renderGisButton()) {
+          fallbackGoogleBtn.hidden = true;
+          googleNote.hidden = true;
+        } else {
+          toast('Google Sign-In is still loading. Check your internet connection and try again.');
+        }
+        return;
+      }
+      googleNote.hidden = false;
+      googleNote.replaceChildren(
+        'Google Sign-In needs a free OAuth 2.0 Web Client ID. Create one at ',
+        h('a', { href: 'https://console.cloud.google.com/apis/credentials', target: '_blank', rel: 'noopener noreferrer' }, 'Google Cloud Console'),
+        ` (Authorized JavaScript origin: ${originHint}), then paste it in Teacher Settings → Google Sign-In or `,
+        h('code', {}, 'DEFAULT_GOOGLE_CLIENT_ID'),
+        ' in ',
+        h('code', {}, 'js/app.js'),
+        '.'
+      );
+    },
+  }, googleIconSvg(), 'Sign in with Google');
+
+  if (clientId) {
+    setTimeout(() => {
+      if (renderGisButton()) fallbackGoogleBtn.hidden = true;
+    }, 0);
+  }
+
   return [
     h('div', { className: 'auth-wrap' },
       h('div', { className: 'auth-hero' },
@@ -282,10 +389,14 @@ function authView() {
               h('div', { className: 'row' },
                 h('button', { type: 'submit', style: 'width:100%' }, 'Register Teacher Account'))),
         h('div', { className: 'divider' }, 'or'),
+        h('div', { className: 'google-auth-wrap' },
+          googleSlot,
+          fallbackGoogleBtn,
+          googleNote),
         h('button', {
           type: 'button',
           className: 'ghost',
-          style: 'width:100%',
+          style: 'width:100%;margin-top:10px',
           onclick: () => {
             studentGuest = true;
             if (!location.hash || location.hash === '#' || location.hash === '#/') {
@@ -1175,6 +1286,12 @@ function settingsView() {
       h('div', { className: 'row' }, pickFile('image/*', f => run(async () => { p.photo = await readImage(f, 400); await save(); }), 'Choose photo')),
       field('Name', p.name, v => { p.name = v; save(); }),
       field('Subtitle', p.subtitle, v => { p.subtitle = v; save(); })),
+    h('div', { className: 'card' },
+      h('h3', {}, 'Google Sign-In (Gmail)'),
+      h('p', { className: 'muted' }, 'Enable one-click "Sign in with Google" on the login screen. Create an OAuth 2.0 Web Client ID in Google Cloud Console and add this Authorized JavaScript origin:'),
+      h('div', { className: 'row', style: 'margin:6px 0 10px' },
+        h('code', {}, location.origin && location.origin !== 'null' ? location.origin : 'https://jaswithventures-netizen.github.io')),
+      field('Google OAuth Client ID', settings.googleClientId || DEFAULT_GOOGLE_CLIENT_ID, v => { settings.googleClientId = v.trim(); googleInitClientId = ''; saveSettings(); }, 'input', { type: 'text', placeholder: '123456789-xxxx.apps.googleusercontent.com', autocomplete: 'off' })),
     h('div', { className: 'card' },
       h('h3', {}, 'AI Connection (Google Gemini)'),
       h('p', { className: 'muted' }, 'Your API key stays in your browser only and is never exported into content.json. Get a key at aistudio.google.com.'),
