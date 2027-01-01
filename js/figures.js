@@ -56,3 +56,30 @@ export const FIGURES = {
  "q-annulus": "Disc with a concentric hole",
  "q-cylfield": "Field region of radius R and a point at 2R"
 };
+
+const RELATIVE_ASSET_DIRS = /^(?:figures|pyq_2k26_p1|vendor)\//;
+
+export function hasFigure(key) {
+  return typeof key === 'string' && Object.prototype.hasOwnProperty.call(FIGURES, key);
+}
+
+export function figureCaption(key) {
+  return hasFigure(key) ? FIGURES[key] : '';
+}
+
+export function figureSrc(key) {
+  if (!hasFigure(key)) return '';
+  return `./figures/${encodeURIComponent(key)}.svg`;
+}
+
+// Normalize local asset paths for GitHub Pages subpath hosting (e.g. /KRLKLM/).
+export function resolveAssetUrl(src) {
+  if (typeof src !== 'string') return '';
+  const trimmed = src.trim();
+  if (!trimmed) return '';
+  if (/^(?:data:|blob:|https?:|\/\/)/i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith('./') || trimmed.startsWith('../')) return trimmed;
+  const noLeadingSlash = trimmed.replace(/^\/+/, '');
+  if (RELATIVE_ASSET_DIRS.test(noLeadingSlash)) return `./${noLeadingSlash}`;
+  return trimmed;
+}
