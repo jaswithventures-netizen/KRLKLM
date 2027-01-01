@@ -1354,3 +1354,40 @@ body.kbd-open { padding-bottom: 48vh; }
   .card.featured, .hero-banner, .auth-wrap > .card { animation: none; }
   .auth-logo, .auth-logo::before { animation: none; }
 }
+
+/* ---------- Paper Maker & PDF Import ---------- */
+.types { display: grid; grid-template-columns: minmax(0, 1fr) 90px 90px; gap: 8px 10px; align-items: center; }
+.types input { width: 100%; }
+.pick { display: flex; gap: 10px; align-items: flex-start; flex-direction: row; padding: 8px 0; border-top: 1px solid var(--line); }
+.pick input { width: auto; margin-top: 6px; flex: none; }
+.pick > div { min-width: 0; flex: 1; }
+.sheet {
+  background: #fff;
+  color: #000;
+  max-width: 794px;
+  min-height: min(1123px, calc((100vw - 40px) * 1.414));
+  margin: 14px auto;
+  padding: clamp(16px, 6vw, 72px);
+  box-shadow: 0 8px 32px rgb(0 0 0 / .28);
+  border-radius: 6px;
+  font: 11.5pt/1.45 Cambria, Georgia, serif;
+  overflow-x: auto;
+  background-repeat: repeat-y;
+  background-size: 100% auto;
+  background-position: top center;
+}
+.sheet .pp { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sheet .b { font-weight: 700; }
+.sheet .qno { display: inline-block; width: 28.35pt; text-indent: 0; }
+.sheet .pp.rule { border-bottom: 1px solid #000; padding-bottom: 4pt; }
+.sheet .pp.cols { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; text-indent: 0 !important; }
+.sheet .pp.cols > span { flex: 1 1 0; }
+.sheet .pp.cols > span:last-child:nth-child(2) { text-align: left; }
+.sheet .pp.cols > span:nth-child(3) { text-align: right; }
+.sheet .pp.cols > span:nth-child(2):not(:last-child) { text-align: center; }
+.sheet img { max-width: 100%; height: auto; }
+.brand-thumb { display: block; max-height: 90px; max-width: 220px; margin-top: 8px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+details.folder details.folder { margin: 8px 0 0; }
+.import-part { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.import-part > span { flex: 1 1 200px; }
+progress { width: 100%; height: 12px; accent-color: var(--accent); border-radius: 999px; }
