@@ -282,7 +282,7 @@ function authView() {
 
   const heroArt = h('div', { className: 'auth-logo photon-auth-logo' },
     h('span', { className: 'photon-hero-ring', 'aria-hidden': 'true' }),
-    h('img', { src: 'figures/photon-logo.png', alt: 'Photon logo', className: 'photon-hero-img' }));
+    h('img', { src: 'figures/photon-intro.jpg', alt: 'Photon logo', className: 'photon-hero-img' }));
 
   const googleNote = h('p', { className: 'muted google-setup-note', hidden: true });
   const googleSlot = h('div', { className: 'google-gis-slot' });
