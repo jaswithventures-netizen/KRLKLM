@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Photon Physics Classroom",
+  "short_name": "Photon",
+  "description": "Interactive Physics Classroom for JEE Main & Advanced — theory sheets, PYQ archives, diagrams, PDF Import, Paper Maker, and Purple AI.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d1a",
+  "theme_color": "#090d1a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
