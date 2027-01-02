@@ -220,7 +220,7 @@ if (modeBtn) {
 // ---------- auth (Teacher Login, Google Sign-In & New Teacher Register) ----------
 // Optional: paste your Google OAuth 2.0 Web Client ID here so Google Sign-In works for everyone by default.
 // (Can also be configured in Teacher Settings -> Google Sign-In.)
-const DEFAULT_GOOGLE_CLIENT_ID = '188435579660-7t5646e228lollare326ea08u07pgpik.apps.googleusercontent.com';
+const DEFAULT_GOOGLE_CLIENT_ID = '188435579660-h36q0g744rpcmicahg63tfp09uni1iq3.apps.googleusercontent.com';
 const activeGoogleClientId = () => String(settings?.googleClientId || DEFAULT_GOOGLE_CLIENT_ID || '').trim();
 let googleInitClientId = '';
 
